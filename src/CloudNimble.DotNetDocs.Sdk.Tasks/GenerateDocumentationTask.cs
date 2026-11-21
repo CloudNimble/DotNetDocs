@@ -51,17 +51,17 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
         internal const string UnrecognizedNavigationElementWarningCode = "DOTNETDOCS002";
 
 #if NET8_0_OR_GREATER
-        private static readonly HashSet<string> AnchorChildElements = ["Directory", "Graphql", "Mcp", "Pages", "Tabs", "Thumbnail"];
+        private static readonly HashSet<string> AnchorChildElements = ["Color", "Directory", "Graphql", "Icon", "Mcp", "Pages", "Tabs", "Thumbnail"];
 
-        private static readonly HashSet<string> DropdownChildElements = ["Anchors", "Directory", "Graphql", "Mcp", "Pages", "Tabs", "Thumbnail"];
+        private static readonly HashSet<string> DropdownChildElements = ["Anchors", "Color", "Directory", "Graphql", "Icon", "Mcp", "Pages", "Tabs", "Thumbnail"];
 
-        private static readonly HashSet<string> GroupChildElements = ["Directory", "Graphql", "Group", "Groups", "Mcp", "Pages", "Thumbnail"];
+        private static readonly HashSet<string> GroupChildElements = ["Directory", "Graphql", "Group", "Groups", "Icon", "Mcp", "Pages", "Thumbnail"];
 
         private static readonly HashSet<string> NavigationChildElements = ["Anchors", "Directory", "Dropdowns", "Graphql", "Mcp", "Pages", "Products", "Tabs"];
 
-        private static readonly HashSet<string> ProductChildElements = ["Directory", "Graphql", "Mcp", "Pages", "Thumbnail"];
+        private static readonly HashSet<string> ProductChildElements = ["Directory", "Graphql", "Icon", "Mcp", "Pages", "Thumbnail"];
 
-        private static readonly HashSet<string> TabChildElements = ["Directory", "Graphql", "Mcp", "Pages", "Thumbnail"];
+        private static readonly HashSet<string> TabChildElements = ["Directory", "Graphql", "Icon", "Mcp", "Pages", "Thumbnail"];
 #endif
 
         #endregion
@@ -887,8 +887,9 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
         /// <returns>A GroupConfig instance, or null if parsing fails.</returns>
         /// <remarks>
         /// Requires a <c>Name</c> attribute. Optional attributes include <c>Icon</c>, <c>Tag</c>,
-        /// <c>Root</c> (the default page shown when the group is selected), and <c>Expanded</c>
-        /// (<c>true</c>/<c>false</c>, controlling the group's default expand/collapse state).
+        /// <c>Root</c> (the default page shown when the group is selected), <c>Hidden</c>, and <c>Expanded</c>
+        /// (<c>true</c>/<c>false</c>, controlling the group's default expand/collapse state). An <c>&lt;Icon&gt;</c>
+        /// child element carries the icon's <c>Library</c> and <c>Style</c>.
         /// Child <c>&lt;Pages&gt;</c> and nested <c>&lt;Group&gt;</c> elements (optionally wrapped in
         /// <c>&lt;Groups&gt;</c>) are also parsed.
         /// </remarks>
@@ -911,7 +912,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             var group = new GroupConfig
             {
                 Group = groupName,
-                Icon = groupElement.Attribute("Icon")?.Value,
+                Icon = ParseNavIcon(groupElement),
                 Tag = groupElement.Attribute("Tag")?.Value,
                 Root = groupElement.Attribute("Root")?.Value,
                 Graphql = ParseSpecRefConfig(groupElement, nameof(GroupConfig.Graphql)),
@@ -975,8 +976,9 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
         /// <param name="anchorElement">The anchor XML element.</param>
         /// <returns>An <see cref="AnchorConfig"/> instance, or <see langword="null"/> if parsing fails.</returns>
         /// <remarks>
-        /// Expects a <c>Name</c> attribute on the element. Optional attributes include <c>Href</c> and <c>Icon</c>.
-        /// Child <c>&lt;Pages&gt;</c> and <c>&lt;Tabs&gt;</c> elements are also parsed if present.
+        /// Expects a <c>Name</c> attribute on the element. Optional attributes include <c>Href</c>, <c>Icon</c>,
+        /// <c>Color</c>, and <c>Hidden</c>; <c>&lt;Icon&gt;</c> and <c>&lt;Color&gt;</c> child elements carry the object
+        /// forms. Child <c>&lt;Pages&gt;</c> and <c>&lt;Tabs&gt;</c> elements are also parsed if present.
         /// </remarks>
         /// <example>
         /// <code>
@@ -1004,7 +1006,8 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             {
                 Anchor = anchorName,
                 Href = anchorElement.Attribute("Href")?.Value,
-                Icon = anchorElement.Attribute("Icon")?.Value,
+                Icon = ParseNavIcon(anchorElement),
+                Color = ParseNavColor(anchorElement),
                 Graphql = ParseSpecRefConfig(anchorElement, nameof(AnchorConfig.Graphql)),
                 Mcp = ParseSpecRefConfig(anchorElement, nameof(AnchorConfig.Mcp)),
                 Pages = []
@@ -1038,8 +1041,10 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
         /// <param name="dropdownElement">The dropdown XML element.</param>
         /// <returns>A <see cref="DropdownConfig"/> instance, or <see langword="null"/> if parsing fails.</returns>
         /// <remarks>
-        /// Expects a <c>Name</c> attribute on the element. Optional attributes include <c>Href</c> and <c>Icon</c>.
-        /// Child <c>&lt;Pages&gt;</c>, <c>&lt;Tabs&gt;</c>, and <c>&lt;Anchors&gt;</c> elements are also parsed if present.
+        /// Expects a <c>Name</c> attribute on the element. Optional attributes include <c>Href</c>, <c>Icon</c>,
+        /// <c>Color</c>, <c>Description</c>, and <c>Hidden</c>; <c>&lt;Icon&gt;</c> and <c>&lt;Color&gt;</c> child elements
+        /// carry the object forms. Child <c>&lt;Pages&gt;</c>, <c>&lt;Tabs&gt;</c>, and <c>&lt;Anchors&gt;</c> elements are
+        /// also parsed if present.
         /// </remarks>
         /// <example>
         /// <code>
@@ -1065,7 +1070,9 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             {
                 Dropdown = dropdownName,
                 Href = dropdownElement.Attribute("Href")?.Value,
-                Icon = dropdownElement.Attribute("Icon")?.Value,
+                Icon = ParseNavIcon(dropdownElement),
+                Color = ParseNavColor(dropdownElement),
+                Description = NullIfWhiteSpace(dropdownElement.Attribute("Description")?.Value),
                 Graphql = ParseSpecRefConfig(dropdownElement, nameof(DropdownConfig.Graphql)),
                 Mcp = ParseSpecRefConfig(dropdownElement, nameof(DropdownConfig.Mcp)),
                 Pages = []
@@ -1114,8 +1121,9 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
         /// <param name="productElement">The product XML element.</param>
         /// <returns>A <see cref="ProductConfig"/> instance, or <see langword="null"/> if parsing fails.</returns>
         /// <remarks>
-        /// Expects a <c>Name</c> attribute on the element. Optional attributes include <c>Href</c>, <c>Icon</c>, and <c>Description</c>.
-        /// Child <c>&lt;Pages&gt;</c> elements are also parsed if present.
+        /// Expects a <c>Name</c> attribute on the element. Optional attributes include <c>Href</c>, <c>Icon</c>,
+        /// <c>Description</c>, and <c>Hidden</c>; an <c>&lt;Icon&gt;</c> child element carries the icon's <c>Library</c>
+        /// and <c>Style</c>. Child <c>&lt;Pages&gt;</c> elements are also parsed if present.
         /// </remarks>
         /// <example>
         /// <code>
@@ -1144,7 +1152,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                 Product = productName,
                 Name = NullIfWhiteSpace(productElement.Attribute("DisplayName")?.Value),
                 Href = productElement.Attribute("Href")?.Value,
-                Icon = productElement.Attribute("Icon")?.Value,
+                Icon = ParseNavIcon(productElement),
                 Description = productElement.Attribute("Description")?.Value,
                 Graphql = ParseSpecRefConfig(productElement, nameof(ProductConfig.Graphql)),
                 Mcp = ParseSpecRefConfig(productElement, nameof(ProductConfig.Mcp)),
@@ -1165,7 +1173,8 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
         /// <returns>A <see cref="TabConfig"/> instance, or <see langword="null"/> if parsing fails.</returns>
         /// <remarks>
         /// Expects a <c>Name</c> attribute on the element. Optional attributes include <c>Href</c>, <c>Icon</c>,
-        /// and <c>Position</c> (handled by <see cref="ParseNavigationConfig(XElement, DocsNavigationConfig?)"/>).
+        /// <c>Hidden</c>, and <c>Position</c> (handled by <see cref="ParseNavigationConfig(XElement, DocsNavigationConfig?)"/>);
+        /// an <c>&lt;Icon&gt;</c> child element carries the icon's <c>Library</c> and <c>Style</c>.
         /// Child <c>&lt;Pages&gt;</c> elements are also parsed if present. Href-only tabs leave
         /// <see cref="NavigationItemBase.Pages"/> null so an empty pages array is not written to docs.json.
         /// </remarks>
@@ -1195,7 +1204,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             {
                 Tab = tabName,
                 Href = tabElement.Attribute("Href")?.Value,
-                Icon = tabElement.Attribute("Icon")?.Value,
+                Icon = ParseNavIcon(tabElement),
                 Align = NullIfWhiteSpace(tabElement.Attribute("Align")?.Value),
                 Graphql = ParseSpecRefConfig(tabElement, nameof(TabConfig.Graphql)),
                 Mcp = ParseSpecRefConfig(tabElement, nameof(TabConfig.Mcp))
@@ -2326,6 +2335,12 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                 item.Directory = directory;
             }
 
+            var hiddenAttr = element.Attribute("Hidden")?.Value;
+            if (!string.IsNullOrWhiteSpace(hiddenAttr) && bool.TryParse(hiddenAttr, out var hidden))
+            {
+                item.Hidden = hidden;
+            }
+
             var searchableAttr = element.Attribute("Searchable")?.Value;
             if (!string.IsNullOrWhiteSpace(searchableAttr) && bool.TryParse(searchableAttr, out var searchable))
             {
@@ -2349,6 +2364,111 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                         ?? NullIfWhiteSpace(thumbnailElement.Element("Surface")?.Value)
                 };
             }
+        }
+
+        /// <summary>
+        /// Parses the color of an anchor or dropdown from a <c>Color</c> attribute or a <c>&lt;Color&gt;</c> child element.
+        /// </summary>
+        /// <param name="element">The anchor or dropdown XML element.</param>
+        /// <returns>The parsed <see cref="ColorPairConfig"/>, or <see langword="null"/> when no color is set.</returns>
+        /// <remarks>
+        /// A <c>Color</c> attribute applies one hex color to both light and dark mode and takes precedence over the element.
+        /// The element sets each mode with <c>Light</c> and <c>Dark</c> attributes or child elements, or both modes with text.
+        /// </remarks>
+        /// <example>
+        /// <code>
+        /// &lt;Anchor Name="Blog" Href="/blog" Color="#419AC5" /&gt;
+        /// &lt;Anchor Name="Docs" Href="/docs"&gt;&lt;Color Light="#419AC5" Dark="#3CD0E2" /&gt;&lt;/Anchor&gt;
+        /// </code>
+        /// </example>
+        private ColorPairConfig? ParseNavColor(XElement element)
+        {
+            var colorAttr = NullIfWhiteSpace(element.Attribute("Color")?.Value);
+            if (colorAttr is not null)
+            {
+                return colorAttr;
+            }
+
+            var colorElement = element.Element("Color");
+            if (colorElement is null)
+            {
+                return null;
+            }
+
+            var light = NullIfWhiteSpace(colorElement.Attribute(nameof(ColorPairConfig.Light))?.Value)
+                ?? NullIfWhiteSpace(colorElement.Element(nameof(ColorPairConfig.Light))?.Value);
+            var dark = NullIfWhiteSpace(colorElement.Attribute(nameof(ColorPairConfig.Dark))?.Value)
+                ?? NullIfWhiteSpace(colorElement.Element(nameof(ColorPairConfig.Dark))?.Value);
+            if (light is not null || dark is not null)
+            {
+                return new ColorPairConfig { Light = light, Dark = dark };
+            }
+
+            var bothModes = colorElement.HasElements ? null : NullIfWhiteSpace(colorElement.Value);
+            if (bothModes is null)
+            {
+                LogEmptyNavElement(colorElement, element, "Light or Dark color");
+            }
+
+            return bothModes;
+        }
+
+        /// <summary>
+        /// Parses the icon of a navigation item from an <c>Icon</c> attribute and an optional <c>&lt;Icon&gt;</c> child element.
+        /// </summary>
+        /// <param name="element">The navigation item XML element.</param>
+        /// <returns>The parsed <see cref="IconConfig"/>, or <see langword="null"/> when no icon is set.</returns>
+        /// <remarks>
+        /// The <c>Icon</c> attribute sets the name and takes precedence over the element's name. The element adds the
+        /// <c>Library</c> (<c>fontawesome</c>/<c>lucide</c>/<c>tabler</c>) and <c>Style</c> as attributes or child elements,
+        /// and can carry the name as a <c>Name</c> attribute, a <c>&lt;Name&gt;</c> child, or its text.
+        /// </remarks>
+        /// <example>
+        /// <code>
+        /// &lt;Tab Name="Learn" Icon="book-open" /&gt;
+        /// &lt;Tab Name="Build"&gt;&lt;Icon Name="hammer" Library="lucide" /&gt;&lt;/Tab&gt;
+        /// &lt;Group Name="Overview" Icon="house"&gt;&lt;Icon Style="duotone" /&gt;&lt;/Group&gt;
+        /// </code>
+        /// </example>
+        private IconConfig? ParseNavIcon(XElement element)
+        {
+            var iconAttr = element.Attribute("Icon")?.Value;
+            var iconElement = element.Element("Icon");
+            if (iconElement is null)
+            {
+                return iconAttr;
+            }
+
+            var name = NullIfWhiteSpace(iconAttr)
+                ?? NullIfWhiteSpace(iconElement.Attribute(nameof(IconConfig.Name))?.Value)
+                ?? NullIfWhiteSpace(iconElement.Element(nameof(IconConfig.Name))?.Value)
+                ?? (iconElement.HasElements ? null : NullIfWhiteSpace(iconElement.Value));
+            if (name is null)
+            {
+                LogEmptyNavElement(iconElement, element, "Name");
+                return iconAttr;
+            }
+
+            return new IconConfig
+            {
+                Name = name,
+                Library = NullIfWhiteSpace(iconElement.Attribute(nameof(IconConfig.Library))?.Value)
+                    ?? NullIfWhiteSpace(iconElement.Element(nameof(IconConfig.Library))?.Value),
+                Style = NullIfWhiteSpace(iconElement.Attribute(nameof(IconConfig.Style))?.Value)
+                    ?? NullIfWhiteSpace(iconElement.Element(nameof(IconConfig.Style))?.Value)
+            };
+        }
+
+        /// <summary>
+        /// Logs a <see cref="UnrecognizedNavigationElementWarningCode"/> warning for a recognized element that has no usable value.
+        /// </summary>
+        /// <param name="element">The empty element.</param>
+        /// <param name="parentElement">The element that contains it.</param>
+        /// <param name="requirement">The value the element needs, such as <c>Name</c>.</param>
+        private void LogEmptyNavElement(XElement element, XElement parentElement, string requirement)
+        {
+            Log.LogWarning(null, UnrecognizedNavigationElementWarningCode, null, null, 0, 0, 0, 0,
+                $"MintlifyTemplate: {DescribeTag(element)} inside {DescribeElement(parentElement)} has no {requirement} and was ignored.");
         }
 
         private static object? ParseContextualOption(XElement optionElement)

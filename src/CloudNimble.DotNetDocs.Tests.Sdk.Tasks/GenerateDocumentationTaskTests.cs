@@ -224,7 +224,7 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
             result.Thumbnail.Eyebrow.Should().Be("API");
             result.Sdk.Should().BeNull();
             var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
-            warning.Message.Should().Be("MintlifyTemplate: <Sdk> inside <Group Name=\"API\"> is not supported there and was ignored. Recognized child elements of <Group> are <Directory>, <Graphql>, <Group>, <Groups>, <Mcp>, <Pages>, <Thumbnail>.");
+            warning.Message.Should().Be("MintlifyTemplate: <Sdk> inside <Group Name=\"API\"> is not supported there and was ignored. Recognized child elements of <Group> are <Directory>, <Graphql>, <Group>, <Groups>, <Icon>, <Mcp>, <Pages>, <Thumbnail>.");
         }
 
         /// <summary>
@@ -2774,14 +2774,14 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
         [TestMethod]
         public void ParseTabConfig_WithUnknownChildElement_LogsRecognizedChildren()
         {
-            var xml = """<Tab Name="Learn"><Hidden>true</Hidden></Tab>""";
+            var xml = """<Tab Name="Learn"><Badge>new</Badge></Tab>""";
 
             var result = _task.ParseTabConfig(XElement.Parse(xml));
 
             result.Should().NotBeNull();
-            result!.Hidden.Should().BeNull();
+            result!.Tab.Should().Be("Learn");
             var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
-            warning.Message.Should().Be("MintlifyTemplate: <Hidden> inside <Tab Name=\"Learn\"> is not supported there and was ignored. Recognized child elements of <Tab> are <Directory>, <Graphql>, <Mcp>, <Pages>, <Thumbnail>.");
+            warning.Message.Should().Be("MintlifyTemplate: <Badge> inside <Tab Name=\"Learn\"> is not supported there and was ignored. Recognized child elements of <Tab> are <Directory>, <Graphql>, <Icon>, <Mcp>, <Pages>, <Thumbnail>.");
         }
 
         /// <summary>
@@ -2926,6 +2926,280 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
             result!.Pages.Should().ContainSingle().Which.Should().BeOfType<GroupConfig>().Which.Group.Should().Be("Wrapped");
             var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
             warning.Message.Should().Be("MintlifyTemplate: <Group Name=\"Direct\"> inside <Group Name=\"Parent\"> is not supported there and was ignored. <Group> also has a <Groups> element, so only groups inside <Groups> are read. Move it inside <Groups>.");
+        }
+
+        #endregion
+
+        #region Navigation Item Property Tests
+
+        /// <summary>
+        /// Hidden parses on every navigation item type that docs.json allows it on.
+        /// </summary>
+        [TestMethod]
+        public void ParseNavigationConfig_WithHiddenOnEachItemType_ParsesHidden()
+        {
+            var xml = """
+                <Navigation>
+                    <Tabs>
+                        <Tab Name="Internal" Hidden="true">
+                            <Pages>
+                                <Groups>
+                                    <Group Name="Drafts" Hidden="True"><Pages>drafts/index</Pages></Group>
+                                </Groups>
+                            </Pages>
+                        </Tab>
+                    </Tabs>
+                    <Anchors>
+                        <Anchor Name="Blog" Href="/blog" Hidden="false" />
+                    </Anchors>
+                    <Dropdowns>
+                        <Dropdown Name="Labs" Href="/labs" Hidden="true" />
+                    </Dropdowns>
+                    <Products>
+                        <Product Name="Legacy" Href="/legacy" Hidden="true" />
+                    </Products>
+                </Navigation>
+                """;
+
+            var result = _task.ParseNavigationConfig(XElement.Parse(xml));
+
+            result.Tabs![0].Hidden.Should().BeTrue();
+            result.Tabs[0].Pages![0].Should().BeOfType<GroupConfig>().Which.Hidden.Should().BeTrue();
+            result.Anchors![0].Hidden.Should().BeFalse();
+            result.Dropdowns![0].Hidden.Should().BeTrue();
+            result.Products![0].Hidden.Should().BeTrue();
+            ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().BeEmpty();
+        }
+
+        /// <summary>
+        /// A missing, empty, or non-boolean Hidden attribute leaves Hidden unset so docs.json omits it.
+        /// </summary>
+        [TestMethod]
+        [DataRow(null)]
+        [DataRow("")]
+        [DataRow("   ")]
+        [DataRow("yes")]
+        [DataRow("1")]
+        public void ParseTabConfig_WithMissingOrInvalidHidden_LeavesHiddenNull(string? value)
+        {
+            var element = new XElement("Tab", new XAttribute("Name", "Learn"));
+            if (value is not null)
+            {
+                element.SetAttributeValue("Hidden", value);
+            }
+
+            var result = _task.ParseTabConfig(element);
+
+            result.Should().NotBeNull();
+            result!.Hidden.Should().BeNull();
+        }
+
+        /// <summary>
+        /// An Icon element sets the icon name, library, and style from attributes.
+        /// </summary>
+        [TestMethod]
+        public void ParseTabConfig_WithIconElement_ParsesNameLibraryAndStyle()
+        {
+            var xml = """<Tab Name="Build"><Icon Name="hammer" Library="lucide" Style="solid" /></Tab>""";
+
+            var result = _task.ParseTabConfig(XElement.Parse(xml));
+
+            result!.Icon.Should().NotBeNull();
+            result.Icon!.Name.Should().Be("hammer");
+            result.Icon.Library.Should().Be("lucide");
+            result.Icon.Style.Should().Be("solid");
+            ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().BeEmpty();
+        }
+
+        /// <summary>
+        /// The Icon attribute supplies the name while the Icon element adds the style, on groups as well as tabs.
+        /// </summary>
+        [TestMethod]
+        public void ParseGroupConfig_WithIconAttributeAndStyleElement_CombinesThem()
+        {
+            var xml = """
+                <Group Name="Overview" Icon="house">
+                    <Icon Name="ignored" Style="duotone" />
+                    <Pages>index</Pages>
+                </Group>
+                """;
+
+            var result = _task.ParseGroupConfig(XElement.Parse(xml));
+
+            result!.Icon!.Name.Should().Be("house");
+            result.Icon.Library.Should().BeNull();
+            result.Icon.Style.Should().Be("duotone");
+        }
+
+        /// <summary>
+        /// The Icon element also accepts child elements, and text as the name.
+        /// </summary>
+        [TestMethod]
+        public void ParseNavigationConfig_WithIconElementChildrenAndText_ParsesBothForms()
+        {
+            var xml = """
+                <Navigation>
+                    <Anchors>
+                        <Anchor Name="Docs" Href="/docs">
+                            <Icon><Name>book</Name><Library>tabler</Library><Style>light</Style></Icon>
+                        </Anchor>
+                    </Anchors>
+                    <Products>
+                        <Product Name="Core" Href="/core"><Icon>box</Icon></Product>
+                    </Products>
+                </Navigation>
+                """;
+
+            var result = _task.ParseNavigationConfig(XElement.Parse(xml));
+
+            var anchorIcon = result.Anchors![0].Icon!;
+            anchorIcon.Name.Should().Be("book");
+            anchorIcon.Library.Should().Be("tabler");
+            anchorIcon.Style.Should().Be("light");
+            var productIcon = result.Products![0].Icon!;
+            productIcon.Name.Should().Be("box");
+            productIcon.Library.Should().BeNull();
+            productIcon.Style.Should().BeNull();
+        }
+
+        /// <summary>
+        /// An Icon element with no name anywhere is reported and leaves the icon unset.
+        /// </summary>
+        [TestMethod]
+        public void ParseTabConfig_WithIconElementWithoutName_LogsDotNetDocs002AndLeavesIconNull()
+        {
+            var xml = """<Tab Name="Build"><Icon Library="lucide" /></Tab>""";
+
+            var result = _task.ParseTabConfig(XElement.Parse(xml));
+
+            result!.Icon.Should().BeNull();
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Icon> inside <Tab Name=\"Build\"> has no Name and was ignored.");
+        }
+
+        /// <summary>
+        /// A Color attribute applies one color to both light and dark mode.
+        /// </summary>
+        [TestMethod]
+        public void ParseAnchorConfig_WithColorAttribute_SetsBothModes()
+        {
+            var xml = """<Anchor Name="Blog" Href="/blog" Color="#419AC5" />""";
+
+            var result = _task.ParseAnchorConfig(XElement.Parse(xml));
+
+            result!.Color.Should().NotBeNull();
+            result.Color!.Light.Should().Be("#419AC5");
+            result.Color.Dark.Should().Be("#419AC5");
+        }
+
+        /// <summary>
+        /// A Color element sets each mode from attributes, child elements, or text.
+        /// </summary>
+        [TestMethod]
+        public void ParseNavigationConfig_WithColorElementForms_ParsesEachForm()
+        {
+            var xml = """
+                <Navigation>
+                    <Anchors>
+                        <Anchor Name="Attributes" Href="/a"><Color Light="#419AC5" Dark="#3CD0E2" /></Anchor>
+                        <Anchor Name="Children" Href="/b"><Color><Dark>#3CD0E2</Dark></Color></Anchor>
+                        <Anchor Name="Text" Href="/c"><Color>#FFF</Color></Anchor>
+                    </Anchors>
+                </Navigation>
+                """;
+
+            var result = _task.ParseNavigationConfig(XElement.Parse(xml));
+
+            result.Anchors![0].Color!.Light.Should().Be("#419AC5");
+            result.Anchors[0].Color!.Dark.Should().Be("#3CD0E2");
+            result.Anchors[1].Color!.Light.Should().BeNull();
+            result.Anchors[1].Color!.Dark.Should().Be("#3CD0E2");
+            result.Anchors[2].Color!.Light.Should().Be("#FFF");
+            result.Anchors[2].Color!.Dark.Should().Be("#FFF");
+            ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().BeEmpty();
+        }
+
+        /// <summary>
+        /// The Color attribute takes precedence over a Color element, matching the parser's attribute-first convention.
+        /// </summary>
+        [TestMethod]
+        public void ParseDropdownConfig_WithColorAttributeAndElement_UsesAttribute()
+        {
+            var xml = """<Dropdown Name="Labs" Href="/labs" Color="#000000"><Color Light="#FFFFFF" /></Dropdown>""";
+
+            var result = _task.ParseDropdownConfig(XElement.Parse(xml));
+
+            result!.Color!.Light.Should().Be("#000000");
+            result.Color.Dark.Should().Be("#000000");
+        }
+
+        /// <summary>
+        /// An empty Color element is reported and leaves the color unset.
+        /// </summary>
+        [TestMethod]
+        [DataRow("<Color />")]
+        [DataRow("<Color Light=\" \" />")]
+        [DataRow("<Color><Light /></Color>")]
+        public void ParseDropdownConfig_WithEmptyColorElement_LogsDotNetDocs002AndLeavesColorNull(string colorXml)
+        {
+            var xml = $"""<Dropdown Name="Labs" Href="/labs">{colorXml}</Dropdown>""";
+
+            var result = _task.ParseDropdownConfig(XElement.Parse(xml));
+
+            result!.Color.Should().BeNull();
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Color> inside <Dropdown Name=\"Labs\"> has no Light or Dark color and was ignored.");
+        }
+
+        /// <summary>
+        /// Description parses on a dropdown, and a whitespace-only value leaves it unset.
+        /// </summary>
+        [TestMethod]
+        [DataRow("Experimental features", "Experimental features")]
+        [DataRow("   ", null)]
+        [DataRow(null, null)]
+        public void ParseDropdownConfig_WithDescription_ParsesDescription(string? value, string? expected)
+        {
+            var element = new XElement("Dropdown", new XAttribute("Name", "Labs"), new XAttribute("Href", "/labs"));
+            if (value is not null)
+            {
+                element.SetAttributeValue("Description", value);
+            }
+
+            var result = _task.ParseDropdownConfig(element);
+
+            result!.Description.Should().Be(expected);
+        }
+
+        /// <summary>
+        /// Parsed hidden, icon, color, and description values serialize to the docs.json shapes the schema defines.
+        /// </summary>
+        [TestMethod]
+        public void ParseNavigationConfig_WithNewItemProperties_SerializesToSchemaShapes()
+        {
+            var xml = """
+                <Navigation>
+                    <Dropdowns>
+                        <Dropdown Name="Labs" Href="/labs" Description="Experimental" Hidden="true">
+                            <Icon Name="flask" Library="lucide" />
+                            <Color Light="#419AC5" Dark="#3CD0E2" />
+                        </Dropdown>
+                    </Dropdowns>
+                </Navigation>
+                """;
+
+            var result = _task.ParseNavigationConfig(XElement.Parse(xml));
+            var json = System.Text.Json.JsonSerializer.Serialize(result.Dropdowns![0], global::Mintlify.Core.MintlifyConstants.JsonSerializerOptions);
+            using var document = System.Text.Json.JsonDocument.Parse(json);
+            var root = document.RootElement;
+
+            root.GetProperty("hidden").GetBoolean().Should().BeTrue();
+            root.GetProperty("description").GetString().Should().Be("Experimental");
+            root.GetProperty("icon").GetProperty("name").GetString().Should().Be("flask");
+            root.GetProperty("icon").GetProperty("library").GetString().Should().Be("lucide");
+            root.GetProperty("icon").TryGetProperty("style", out _).Should().BeFalse();
+            root.GetProperty("color").GetProperty("light").GetString().Should().Be("#419AC5");
+            root.GetProperty("color").GetProperty("dark").GetString().Should().Be("#3CD0E2");
         }
 
         #endregion
