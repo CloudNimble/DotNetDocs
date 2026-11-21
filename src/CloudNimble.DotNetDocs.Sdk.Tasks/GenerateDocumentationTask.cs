@@ -40,6 +40,30 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
         /// </remarks>
         internal const string MissingNavigationPageWarningCode = "DOTNETDOCS001";
 
+        /// <summary>
+        /// The warning code logged when a MintlifyTemplate navigation element contains XML the parser does not recognize.
+        /// </summary>
+        /// <remarks>
+        /// Unrecognized XML is left out of docs.json, so the warning names the element and, for misplaced groups,
+        /// the canonical <c>&lt;Pages&gt;&lt;Groups&gt;</c> form. Projects can suppress it with <c>NoWarn</c> or
+        /// promote it with <c>WarningsAsErrors</c>.
+        /// </remarks>
+        internal const string UnrecognizedNavigationElementWarningCode = "DOTNETDOCS002";
+
+#if NET8_0_OR_GREATER
+        private static readonly HashSet<string> AnchorChildElements = ["Directory", "Graphql", "Mcp", "Pages", "Tabs", "Thumbnail"];
+
+        private static readonly HashSet<string> DropdownChildElements = ["Anchors", "Directory", "Graphql", "Mcp", "Pages", "Tabs", "Thumbnail"];
+
+        private static readonly HashSet<string> GroupChildElements = ["Directory", "Graphql", "Group", "Groups", "Mcp", "Pages", "Thumbnail"];
+
+        private static readonly HashSet<string> NavigationChildElements = ["Anchors", "Directory", "Dropdowns", "Graphql", "Mcp", "Pages", "Products", "Tabs"];
+
+        private static readonly HashSet<string> ProductChildElements = ["Directory", "Graphql", "Mcp", "Pages", "Thumbnail"];
+
+        private static readonly HashSet<string> TabChildElements = ["Directory", "Graphql", "Mcp", "Pages", "Thumbnail"];
+#endif
+
         #endregion
 
         #region Properties
@@ -774,13 +798,14 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                 Directory = NullIfWhiteSpace(navigationElement.Attribute("Directory")?.Value)
                     ?? NullIfWhiteSpace(navigationElement.Element("Directory")?.Value)
             };
+            WarnOnUnrecognizedChildren(navigationElement, NavigationChildElements);
 
             // Parse Tabs
             var tabsElement = navigationElement.Element("Tabs");
             if (tabsElement is not null)
             {
                 navConfig.Tabs = [];
-                foreach (var tabElement in tabsElement.Elements("Tab"))
+                foreach (var tabElement in GetCollectionItems(tabsElement, "Tab"))
                 {
                     var tab = ParseTabConfig(tabElement);
                     if (tab is null)
@@ -805,7 +830,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             if (anchorsElement is not null)
             {
                 navConfig.Anchors = [];
-                foreach (var anchorElement in anchorsElement.Elements("Anchor"))
+                foreach (var anchorElement in GetCollectionItems(anchorsElement, "Anchor"))
                 {
                     var anchor = ParseAnchorConfig(anchorElement);
                     if (anchor is not null)
@@ -820,7 +845,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             if (dropdownsElement is not null)
             {
                 navConfig.Dropdowns = [];
-                foreach (var dropdownElement in dropdownsElement.Elements("Dropdown"))
+                foreach (var dropdownElement in GetCollectionItems(dropdownsElement, "Dropdown"))
                 {
                     var dropdown = ParseDropdownConfig(dropdownElement);
                     if (dropdown is not null)
@@ -835,7 +860,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             if (productsElement is not null)
             {
                 navConfig.Products = [];
-                foreach (var productElement in productsElement.Elements("Product"))
+                foreach (var productElement in GetCollectionItems(productsElement, "Product"))
                 {
                     var product = ParseProductConfig(productElement);
                     if (product is not null)
@@ -846,24 +871,10 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             }
 
             // Parse Pages (only if explicitly provided alongside or instead of structured section types)
-            var pagesElement = navigationElement.Element(nameof(NavigationConfig.Pages));
-            if (pagesElement is not null)
+            if (navigationElement.Element(nameof(NavigationConfig.Pages)) is not null)
             {
                 navConfig.Pages = [];
-                var groupsElement = pagesElement.Element("Groups");
-                if (groupsElement is not null)
-                {
-                    foreach (var groupElement in groupsElement.Elements("Group"))
-                    {
-                        var group = ParseGroupConfig(groupElement);
-                        if (group is not null)
-                        {
-                            navConfig.Pages.Add(group);
-                        }
-                    }
-                }
-
-                AddParsedPageEntries(pagesElement, navConfig.Pages);
+                ParseNavigationSectionPages(navigationElement, navConfig.Pages);
             }
 
             return navConfig;
@@ -908,6 +919,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                 Pages = []
             };
             ApplyNavXmlAttributes(groupElement, group);
+            WarnOnUnrecognizedChildren(groupElement, GroupChildElements);
 
             // Parse the optional Expanded attribute, which controls the group's default expand/collapse state.
             var expandedAttr = groupElement.Attribute("Expanded")?.Value;
@@ -926,13 +938,19 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             var nestedGroupsElement = groupElement.Element("Groups");
             if (nestedGroupsElement is not null)
             {
-                foreach (var nestedGroupElement in nestedGroupsElement.Elements("Group"))
+                foreach (var nestedGroupElement in GetCollectionItems(nestedGroupsElement, "Group"))
                 {
                     var nestedGroup = ParseGroupConfig(nestedGroupElement);
                     if (nestedGroup is not null)
                     {
                         group.Pages.Add(nestedGroup);
                     }
+                }
+
+                foreach (var directGroupElement in groupElement.Elements("Group"))
+                {
+                    LogUnrecognizedElement(directGroupElement, groupElement,
+                        $"<{groupElement.Name.LocalName}> also has a <Groups> element, so only groups inside <Groups> are read. Move it inside <Groups>.");
                 }
             }
             else
@@ -992,6 +1010,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                 Pages = []
             };
             ApplyNavXmlAttributes(anchorElement, anchor);
+            WarnOnUnrecognizedChildren(anchorElement, AnchorChildElements);
 
             ParseNavigationSectionPages(anchorElement, anchor.Pages);
 
@@ -1000,7 +1019,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             if (tabsElement is not null)
             {
                 anchor.Tabs = [];
-                foreach (var tabElement in tabsElement.Elements("Tab"))
+                foreach (var tabElement in GetCollectionItems(tabsElement, "Tab"))
                 {
                     var tab = ParseTabConfig(tabElement);
                     if (tab is not null)
@@ -1052,6 +1071,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                 Pages = []
             };
             ApplyNavXmlAttributes(dropdownElement, dropdown);
+            WarnOnUnrecognizedChildren(dropdownElement, DropdownChildElements);
 
             ParseNavigationSectionPages(dropdownElement, dropdown.Pages);
 
@@ -1060,7 +1080,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             if (tabsElement is not null)
             {
                 dropdown.Tabs = [];
-                foreach (var tabElement in tabsElement.Elements("Tab"))
+                foreach (var tabElement in GetCollectionItems(tabsElement, "Tab"))
                 {
                     var tab = ParseTabConfig(tabElement);
                     if (tab is not null)
@@ -1075,7 +1095,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             if (anchorsElement is not null)
             {
                 dropdown.Anchors = [];
-                foreach (var anchorElement in anchorsElement.Elements("Anchor"))
+                foreach (var anchorElement in GetCollectionItems(anchorsElement, "Anchor"))
                 {
                     var anchor = ParseAnchorConfig(anchorElement);
                     if (anchor is not null)
@@ -1131,6 +1151,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                 Pages = []
             };
             ApplyNavXmlAttributes(productElement, product);
+            WarnOnUnrecognizedChildren(productElement, ProductChildElements);
 
             ParseNavigationSectionPages(productElement, product.Pages);
 
@@ -1180,6 +1201,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                 Mcp = ParseSpecRefConfig(tabElement, nameof(TabConfig.Mcp))
             };
             ApplyNavXmlAttributes(tabElement, tab);
+            WarnOnUnrecognizedChildren(tabElement, TabChildElements);
 
             if (tabElement.Element("Pages") is not null)
             {
@@ -1237,7 +1259,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             var groupsElement = pagesElement.Element("Groups");
             if (groupsElement is not null)
             {
-                foreach (var groupElement in groupsElement.Elements("Group"))
+                foreach (var groupElement in GetCollectionItems(groupsElement, "Group"))
                 {
                     var group = ParseGroupConfig(groupElement);
                     if (group is not null)
@@ -2376,15 +2398,28 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             };
         }
 
-        private static void AddParsedPageEntries(XElement pagesElement, List<object> pages)
+        private void AddParsedPageEntries(XElement pagesElement, List<object> pages)
         {
             var hasStructuredChildren = false;
             var hasGroups = false;
             foreach (var child in pagesElement.Elements())
             {
-                if (child.Name.LocalName is "Groups" or "Group")
+                switch (child.Name.LocalName)
                 {
-                    hasGroups = true;
+                    case "Groups":
+                        hasGroups = true;
+                        continue;
+                    case "Group":
+                        hasGroups = true;
+                        LogUnrecognizedElement(child, pagesElement,
+                            $"Wrap it in <Groups>: <{pagesElement.Name.LocalName}><Groups><Group Name=\"...\">...</Group></Groups></{pagesElement.Name.LocalName}>.");
+                        continue;
+                }
+
+                if (!IsPageEntryElement(child))
+                {
+                    LogUnrecognizedElement(child, pagesElement,
+                        "Recognized children are <Groups>, <Page>, <Link>, <SourceRef>, and elements with Type=\"link\".");
                     continue;
                 }
 
@@ -2400,6 +2435,13 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
 
             if (hasStructuredChildren || hasGroups)
             {
+                var ignoredText = string.Concat(pagesElement.Nodes().OfType<XText>().Select(text => text.Value)).Trim();
+                if (ignoredText.Length > 0)
+                {
+                    Log.LogWarning(null, UnrecognizedNavigationElementWarningCode, null, null, 0, 0, 0, 0,
+                        $"MintlifyTemplate: the text '{ignoredText}' inside {DescribeElement(pagesElement)} was ignored because it also contains child elements. Use <Page> elements for pages that sit alongside <Groups>.");
+                }
+
                 return;
             }
 
@@ -2460,6 +2502,107 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// Determines whether an element is one <see cref="ParsePageEntry(XElement)"/> knows how to read.
+        /// </summary>
+        /// <param name="element">The child element of a <c>&lt;Pages&gt;</c> element.</param>
+        /// <returns><see langword="true"/> for <c>Page</c>, <c>Link</c>, <c>SourceRef</c>, and elements with <c>Type="link"</c>.</returns>
+        private static bool IsPageEntryElement(XElement element)
+        {
+            return element.Name.LocalName is "Page" or "Link" or "SourceRef"
+                || string.Equals(element.Attribute("Type")?.Value, "link", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Describes an element for a warning message, including its <c>Name</c> attribute and, for unnamed
+        /// elements, the nearest named ancestor.
+        /// </summary>
+        /// <param name="element">The element to describe.</param>
+        /// <returns>A description such as <c>&lt;Tab Name="Learn"&gt;</c> or <c>&lt;Pages&gt; in &lt;Tab Name="Learn"&gt;</c>.</returns>
+        private static string DescribeElement(XElement element)
+        {
+            if (element.Attribute("Name") is not null)
+            {
+                return DescribeTag(element);
+            }
+
+            var parent = element.Parent;
+            return parent is null || parent.Parent is null && parent.Name.LocalName == "root"
+                ? DescribeTag(element)
+                : $"{DescribeTag(element)} in {DescribeElement(parent)}";
+        }
+
+        /// <summary>
+        /// Describes a single element tag for a warning message.
+        /// </summary>
+        /// <param name="element">The element to describe.</param>
+        /// <returns>The tag with its <c>Name</c> attribute when present, such as <c>&lt;Group Name="Overview"&gt;</c>.</returns>
+        private static string DescribeTag(XElement element)
+        {
+            var name = NullIfWhiteSpace(element.Attribute("Name")?.Value);
+            return name is null ? $"<{element.Name.LocalName}>" : $"<{element.Name.LocalName} Name=\"{name}\">";
+        }
+
+        /// <summary>
+        /// Returns the item elements of a collection wrapper such as <c>&lt;Tabs&gt;</c> or <c>&lt;Groups&gt;</c>,
+        /// warning about any other child element because it will not reach docs.json.
+        /// </summary>
+        /// <param name="collectionElement">The collection wrapper element.</param>
+        /// <param name="itemName">The only child element name the collection holds, such as <c>Tab</c>.</param>
+        /// <returns>The child elements named <paramref name="itemName"/>.</returns>
+        private IEnumerable<XElement> GetCollectionItems(XElement collectionElement, string itemName)
+        {
+            foreach (var child in collectionElement.Elements())
+            {
+                if (child.Name.LocalName != itemName)
+                {
+                    LogUnrecognizedElement(child, collectionElement,
+                        $"Only <{itemName}> elements are recognized inside <{collectionElement.Name.LocalName}>.");
+                }
+            }
+
+            return collectionElement.Elements(itemName);
+        }
+
+        /// <summary>
+        /// Logs a <see cref="UnrecognizedNavigationElementWarningCode"/> warning for an element that was left out of docs.json.
+        /// </summary>
+        /// <param name="element">The ignored element.</param>
+        /// <param name="parentElement">The element that contains it.</param>
+        /// <param name="guidance">A sentence explaining the supported form.</param>
+        private void LogUnrecognizedElement(XElement element, XElement parentElement, string guidance)
+        {
+            Log.LogWarning(null, UnrecognizedNavigationElementWarningCode, null, null, 0, 0, 0, 0,
+                $"MintlifyTemplate: {DescribeTag(element)} inside {DescribeElement(parentElement)} is not supported there and was ignored. {guidance}");
+        }
+
+        /// <summary>
+        /// Warns about every child element of a navigation element that the parser does not read.
+        /// </summary>
+        /// <param name="element">The navigation element, such as a <c>&lt;Tab&gt;</c>.</param>
+        /// <param name="recognizedChildren">The child element names the parser reads for this element.</param>
+        /// <remarks>
+        /// A misplaced <c>&lt;Groups&gt;</c> or <c>&lt;Group&gt;</c> gets the canonical <c>&lt;Pages&gt;&lt;Groups&gt;</c> form
+        /// as guidance, because every navigation level nests groups the same way.
+        /// </remarks>
+        private void WarnOnUnrecognizedChildren(XElement element, HashSet<string> recognizedChildren)
+        {
+            foreach (var child in element.Elements())
+            {
+                var childName = child.Name.LocalName;
+                if (recognizedChildren.Contains(childName))
+                {
+                    continue;
+                }
+
+                var parentName = element.Name.LocalName;
+                var guidance = childName is "Groups" or "Group"
+                    ? $"Wrap groups in <Pages>: <{parentName}><Pages><Groups><Group Name=\"...\">...</Group></Groups></Pages></{parentName}>."
+                    : $"Recognized child elements of <{parentName}> are {string.Join(", ", recognizedChildren.Order(StringComparer.Ordinal).Select(name => $"<{name}>"))}.";
+                LogUnrecognizedElement(child, element, guidance);
+            }
         }
 
         private static CodeblocksConfig? ParseCodeblocksConfig(XElement element)

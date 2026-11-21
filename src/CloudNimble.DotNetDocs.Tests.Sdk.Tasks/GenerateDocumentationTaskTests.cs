@@ -223,6 +223,8 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
             result.Thumbnail!.Preset.Should().Be("minimal");
             result.Thumbnail.Eyebrow.Should().Be("API");
             result.Sdk.Should().BeNull();
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Sdk> inside <Group Name=\"API\"> is not supported there and was ignored. Recognized child elements of <Group> are <Directory>, <Graphql>, <Group>, <Groups>, <Mcp>, <Pages>, <Thumbnail>.");
         }
 
         /// <summary>
@@ -244,6 +246,8 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
 
             result.Directory.Should().Be("accordion");
             result.Sdk.Should().BeNull();
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Sdk> inside <Navigation> is not supported there and was ignored. Recognized child elements of <Navigation> are <Anchors>, <Directory>, <Dropdowns>, <Graphql>, <Mcp>, <Pages>, <Products>, <Tabs>.");
         }
 
         /// <summary>
@@ -2639,6 +2643,289 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
             group!.Group.Should().Be("Getting Started");
             result.Tabs.Should().BeNull();
             result.Anchors.Should().BeNull();
+        }
+
+        #endregion
+
+        #region Unrecognized Navigation Element Tests
+
+        /// <summary>
+        /// A Groups element placed directly in a Tab (instead of inside Pages) is reported with the canonical form, not silently dropped.
+        /// </summary>
+        [TestMethod]
+        public void ParseTabConfig_WithGroupsOutsidePages_LogsDotNetDocs002WithCanonicalForm()
+        {
+            var xml = """
+                <Tab Name="Learn" Icon="book-open">
+                    <Groups>
+                        <Group Name="Overview" Icon="house">
+                            <Pages>index;learn/what-is-odata</Pages>
+                        </Group>
+                    </Groups>
+                </Tab>
+                """;
+
+            var result = _task.ParseTabConfig(XElement.Parse(xml));
+
+            result.Should().NotBeNull();
+            result!.Tab.Should().Be("Learn");
+            result.Pages.Should().BeNull();
+            result.Groups.Should().BeNull();
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Groups> inside <Tab Name=\"Learn\"> is not supported there and was ignored. Wrap groups in <Pages>: <Tab><Pages><Groups><Group Name=\"...\">...</Group></Groups></Pages></Tab>.");
+        }
+
+        /// <summary>
+        /// The canonical Pages/Groups form in a Tab parses every group and logs no DOTNETDOCS002 warning.
+        /// </summary>
+        [TestMethod]
+        public void ParseTabConfig_WithCanonicalPagesGroups_LogsNoDotNetDocs002()
+        {
+            var xml = """
+                <Tab Name="Learn" Icon="book-open" Directory="learn">
+                    <Graphql Source="schema.graphql" />
+                    <Thumbnail Preset="dark" />
+                    <Pages>
+                        <Groups>
+                            <Group Name="Overview" Icon="house">
+                                <Pages>index;learn/what-is-odata</Pages>
+                            </Group>
+                            <Group Name="Get started" Icon="play">
+                                <Pages>learn/getting-started</Pages>
+                            </Group>
+                        </Groups>
+                    </Pages>
+                </Tab>
+                """;
+
+            var result = _task.ParseTabConfig(XElement.Parse(xml));
+
+            result.Should().NotBeNull();
+            result!.Pages.Should().HaveCount(2);
+            var overview = result.Pages![0].Should().BeOfType<GroupConfig>().Subject;
+            overview.Group.Should().Be("Overview");
+            overview.Pages.Should().Equal("index", "learn/what-is-odata");
+            var getStarted = result.Pages[1].Should().BeOfType<GroupConfig>().Subject;
+            getStarted.Group.Should().Be("Get started");
+            getStarted.Pages.Should().Equal("learn/getting-started");
+            ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().NotContain(w => w.Code == "DOTNETDOCS002");
+        }
+
+        /// <summary>
+        /// Groups placed directly in the Navigation root is reported against Navigation without exposing the synthetic template root.
+        /// </summary>
+        [TestMethod]
+        public void ParseMintlifyTemplate_WithGroupsOutsideNavigationPages_LogsDotNetDocs002()
+        {
+            var xml = """
+                <Name>OData</Name>
+                <Navigation>
+                    <Groups>
+                        <Group Name="Overview">
+                            <Pages>index</Pages>
+                        </Group>
+                    </Groups>
+                </Navigation>
+                """;
+
+            var (config, _) = _task.ParseMintlifyTemplate(xml);
+
+            config.Should().NotBeNull();
+            config!.Navigation!.Pages.Should().BeNull();
+            config.Navigation.Groups.Should().BeNull();
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Groups> inside <Navigation> is not supported there and was ignored. Wrap groups in <Pages>: <Navigation><Pages><Groups><Group Name=\"...\">...</Group></Groups></Pages></Navigation>.");
+        }
+
+        /// <summary>
+        /// Anchors, dropdowns, and products each report a misplaced Groups element.
+        /// </summary>
+        [TestMethod]
+        public void ParseNavigationConfig_WithGroupsOutsidePagesInEachSectionType_LogsOneWarningPerSection()
+        {
+            var xml = """
+                <Navigation>
+                    <Anchors>
+                        <Anchor Name="Docs"><Groups><Group Name="A"><Pages>a</Pages></Group></Groups></Anchor>
+                    </Anchors>
+                    <Dropdowns>
+                        <Dropdown Name="Platform"><Groups><Group Name="B"><Pages>b</Pages></Group></Groups></Dropdown>
+                    </Dropdowns>
+                    <Products>
+                        <Product Name="Core"><Groups><Group Name="C"><Pages>c</Pages></Group></Groups></Product>
+                    </Products>
+                </Navigation>
+                """;
+
+            var result = _task.ParseNavigationConfig(XElement.Parse(xml));
+
+            result.Anchors![0].Pages.Should().BeEmpty();
+            result.Dropdowns![0].Pages.Should().BeEmpty();
+            result.Products![0].Pages.Should().BeEmpty();
+            ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Where(w => w.Code == "DOTNETDOCS002").Select(w => w.Message).Should().Equal(
+                "MintlifyTemplate: <Groups> inside <Anchor Name=\"Docs\"> is not supported there and was ignored. Wrap groups in <Pages>: <Anchor><Pages><Groups><Group Name=\"...\">...</Group></Groups></Pages></Anchor>.",
+                "MintlifyTemplate: <Groups> inside <Dropdown Name=\"Platform\"> is not supported there and was ignored. Wrap groups in <Pages>: <Dropdown><Pages><Groups><Group Name=\"...\">...</Group></Groups></Pages></Dropdown>.",
+                "MintlifyTemplate: <Groups> inside <Product Name=\"Core\"> is not supported there and was ignored. Wrap groups in <Pages>: <Product><Pages><Groups><Group Name=\"...\">...</Group></Groups></Pages></Product>.");
+        }
+
+        /// <summary>
+        /// An unknown child element of a Tab is reported with the list of recognized children.
+        /// </summary>
+        [TestMethod]
+        public void ParseTabConfig_WithUnknownChildElement_LogsRecognizedChildren()
+        {
+            var xml = """<Tab Name="Learn"><Hidden>true</Hidden></Tab>""";
+
+            var result = _task.ParseTabConfig(XElement.Parse(xml));
+
+            result.Should().NotBeNull();
+            result!.Hidden.Should().BeNull();
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Hidden> inside <Tab Name=\"Learn\"> is not supported there and was ignored. Recognized child elements of <Tab> are <Directory>, <Graphql>, <Mcp>, <Pages>, <Thumbnail>.");
+        }
+
+        /// <summary>
+        /// A non-Tab element inside Tabs is reported instead of silently dropped, and the real tabs still parse.
+        /// </summary>
+        [TestMethod]
+        public void ParseNavigationConfig_WithWrongItemInTabs_LogsDotNetDocs002()
+        {
+            var xml = """
+                <Navigation>
+                    <Tabs>
+                        <Tab Name="Learn" Href="/learn" />
+                        <Anchor Name="Stray" Href="/stray" />
+                    </Tabs>
+                </Navigation>
+                """;
+
+            var result = _task.ParseNavigationConfig(XElement.Parse(xml));
+
+            result.Tabs.Should().ContainSingle().Which.Tab.Should().Be("Learn");
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Anchor Name=\"Stray\"> inside <Tabs> in <Navigation> is not supported there and was ignored. Only <Tab> elements are recognized inside <Tabs>.");
+        }
+
+        /// <summary>
+        /// A Group placed directly in Pages (without the Groups wrapper) is reported with the wrapped form.
+        /// </summary>
+        [TestMethod]
+        public void ParseTabConfig_WithGroupDirectlyInPages_LogsWrapInGroups()
+        {
+            var xml = """
+                <Tab Name="Query">
+                    <Pages>
+                        <Group Name="The craft"><Pages>query/index</Pages></Group>
+                    </Pages>
+                </Tab>
+                """;
+
+            var result = _task.ParseTabConfig(XElement.Parse(xml));
+
+            result.Should().NotBeNull();
+            result!.Pages.Should().BeNull();
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Group Name=\"The craft\"> inside <Pages> in <Tab Name=\"Query\"> is not supported there and was ignored. Wrap it in <Groups>: <Pages><Groups><Group Name=\"...\">...</Group></Groups></Pages>.");
+        }
+
+        /// <summary>
+        /// An unknown element in Pages is reported while recognized page entries next to it are kept in order.
+        /// </summary>
+        [TestMethod]
+        public void ParseTabConfig_WithUnknownElementInPages_KeepsPagesAndLogsDotNetDocs002()
+        {
+            var xml = """
+                <Tab Name="Build">
+                    <Pages>
+                        <Page>build/index</Page>
+                        <Item>build/dotnet</Item>
+                        <Link Href="https://example.com" Title="Example" />
+                    </Pages>
+                </Tab>
+                """;
+
+            var result = _task.ParseTabConfig(XElement.Parse(xml));
+
+            result.Should().NotBeNull();
+            result!.Pages.Should().HaveCount(2);
+            result.Pages![0].Should().Be("build/index");
+            var link = result.Pages[1].Should().BeOfType<NavigationLinkConfig>().Subject;
+            link.Href.Should().Be("https://example.com");
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Item> inside <Pages> in <Tab Name=\"Build\"> is not supported there and was ignored. Recognized children are <Groups>, <Page>, <Link>, <SourceRef>, and elements with Type=\"link\".");
+        }
+
+        /// <summary>
+        /// Semicolon-delimited text mixed with child elements in Pages is reported because only the elements are read.
+        /// </summary>
+        [TestMethod]
+        public void ParseTabConfig_WithTextMixedWithGroupsInPages_LogsIgnoredText()
+        {
+            var xml = """
+                <Tab Name="Consume">
+                    <Pages>
+                        consume/index;
+                        <Groups>
+                            <Group Name="Clients"><Pages>consume/http</Pages></Group>
+                        </Groups>
+                    </Pages>
+                </Tab>
+                """;
+
+            var result = _task.ParseTabConfig(XElement.Parse(xml));
+
+            result.Should().NotBeNull();
+            result!.Pages.Should().ContainSingle().Which.Should().BeOfType<GroupConfig>().Which.Group.Should().Be("Clients");
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: the text 'consume/index;' inside <Pages> in <Tab Name=\"Consume\"> was ignored because it also contains child elements. Use <Page> elements for pages that sit alongside <Groups>.");
+        }
+
+        /// <summary>
+        /// A non-Group element inside Groups is reported, and the sibling groups still parse.
+        /// </summary>
+        [TestMethod]
+        public void ParseTabConfig_WithPageInsideGroups_LogsDotNetDocs002()
+        {
+            var xml = """
+                <Tab Name="Reference">
+                    <Pages>
+                        <Groups>
+                            <Page>reference/spec-map</Page>
+                            <Group Name="Specs"><Pages>reference/whats-new</Pages></Group>
+                        </Groups>
+                    </Pages>
+                </Tab>
+                """;
+
+            var result = _task.ParseTabConfig(XElement.Parse(xml));
+
+            result.Should().NotBeNull();
+            result!.Pages.Should().ContainSingle().Which.Should().BeOfType<GroupConfig>().Which.Group.Should().Be("Specs");
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Page> inside <Groups> in <Pages> in <Tab Name=\"Reference\"> is not supported there and was ignored. Only <Group> elements are recognized inside <Groups>.");
+        }
+
+        /// <summary>
+        /// When a Group has both a Groups wrapper and direct Group children, the direct children are reported instead of silently dropped.
+        /// </summary>
+        [TestMethod]
+        public void ParseGroupConfig_WithGroupsWrapperAndDirectGroup_LogsIgnoredDirectGroup()
+        {
+            var xml = """
+                <Group Name="Parent">
+                    <Groups>
+                        <Group Name="Wrapped"><Pages>wrapped</Pages></Group>
+                    </Groups>
+                    <Group Name="Direct"><Pages>direct</Pages></Group>
+                </Group>
+                """;
+
+            var result = _task.ParseGroupConfig(XElement.Parse(xml));
+
+            result.Should().NotBeNull();
+            result!.Pages.Should().ContainSingle().Which.Should().BeOfType<GroupConfig>().Which.Group.Should().Be("Wrapped");
+            var warning = ((TestBuildEngine)_task.BuildEngine).LoggedWarnings.Should().ContainSingle(w => w.Code == "DOTNETDOCS002").Subject;
+            warning.Message.Should().Be("MintlifyTemplate: <Group Name=\"Direct\"> inside <Group Name=\"Parent\"> is not supported there and was ignored. <Group> also has a <Groups> element, so only groups inside <Groups> are read. Move it inside <Groups>.");
         }
 
         #endregion
