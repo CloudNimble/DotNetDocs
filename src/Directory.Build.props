@@ -152,7 +152,7 @@
         <PackageReference Include="FluentAssertions.Analyzers" Version="0.*" PrivateAssets="All" />
         <PackageReference Include="MSTest" Version="4.*" />
         <PackageReference Include="MSTest.TestFramework" Version="4.*" />
-        <PackageReference Include="Breakdance.Extensions.MSTest2" Version="9.*" />
+        <PackageReference Include="Breakdance.Extensions.MSTest2" Version="10.*" />
 
         <!-- Enable parallel test execution in MSTest 3 and later. -->
         <AssemblyAttribute Include="Microsoft.VisualStudio.TestTools.UnitTesting.Parallelize">
