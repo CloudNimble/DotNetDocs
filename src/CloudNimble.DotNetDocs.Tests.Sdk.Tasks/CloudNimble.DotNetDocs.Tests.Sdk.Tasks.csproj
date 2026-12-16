@@ -25,8 +25,4 @@
         </None>
     </ItemGroup>
 
-    <ItemGroup>
-        <AssemblyAttribute Include="CloudNimble.Breakdance.Assemblies.BreakdanceTestAssembly" />
-    </ItemGroup>
-
 </Project>

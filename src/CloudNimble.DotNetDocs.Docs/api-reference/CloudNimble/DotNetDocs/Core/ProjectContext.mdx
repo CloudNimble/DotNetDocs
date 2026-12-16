@@ -168,7 +168,7 @@ A list of [DocumentationReference](/api-reference/CloudNimble/DotNetDocs/Core/Do
 ```csharp
 var context = new ProjectContext
 {
-    DocumentationReferences = new List&lt;DocumentationReference&gt;
+    DocumentationReferences = new List<DocumentationReference>
     {
         new DocumentationReference
         {
@@ -221,8 +221,8 @@ This is useful for filtering out compiler-generated or test framework-injected t
 
 #### Examples
 
-ExcludedTypes = new HashSet&lt;string&gt;
-{
+ExcludedTypes = new HashSet&lt;string&gt; 
+{ 
     "*.MicrosoftTestingPlatformEntryPoint",  // Matches in any namespace
     "*.SelfRegisteredExtensions",             // Matches in any namespace
     "System.Runtime.CompilerServices.*"       // Matches any type in this namespace

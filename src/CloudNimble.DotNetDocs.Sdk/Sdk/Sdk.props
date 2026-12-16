@@ -60,14 +60,25 @@
         <!-- Optional path to external docs.json template (auto-detect if exists) -->
         <DocsJsonTemplatePath Condition="'$(DocsJsonTemplatePath)' == '' AND '$(DocumentationType)' == 'Mintlify' AND Exists('$(DocumentationRoot)docs-template.json')">$(DocumentationRoot)docs-template.json</DocsJsonTemplatePath>
 
-        <!-- Solution name for temp paths -->
+        <!-- Solution name for redirected output paths -->
         <_SolutionName Condition="'$(SolutionName)' != ''">$(SolutionName)</_SolutionName>
         <_SolutionName Condition="'$(SolutionName)' == '' AND '$(SolutionFileName)' != ''">$([System.IO.Path]::GetFileNameWithoutExtension('$(SolutionFileName)'))</_SolutionName>
         <_SolutionName Condition="'$(_SolutionName)' == ''">Documentation</_SolutionName>
 
-        <!-- Redirect output to temp to keep documentation folders clean (skip in CI for vulnerability scans) -->
-        <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == '' AND '$(CI)' != 'true'">$([System.IO.Path]::GetTempPath())$(_SolutionName)\$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
-        <BaseOutputPath Condition="'$(BaseOutputPath)' == '' AND '$(CI)' != 'true'">$([System.IO.Path]::GetTempPath())$(_SolutionName)\$(MSBuildProjectName)\bin\</BaseOutputPath>
+        <!--
+            Redirect bin/obj out of the documentation tree into a reclaimable per-user cache.
+            Skip the redirect in CI so vulnerability scanners can find restore assets next to the project.
+        -->
+        <_DotNetDocsCacheRoot Condition="'$(DotNetDocsCacheRoot)' != ''">$(DotNetDocsCacheRoot)</_DotNetDocsCacheRoot>
+        <_DotNetDocsSystemTemp Condition="'$(_DotNetDocsSystemTemp)' == ''">$([System.IO.Path]::GetTempPath())</_DotNetDocsSystemTemp>
+        <_DotNetDocsSharedTemp Condition="$([System.String]::Copy('$(_DotNetDocsSystemTemp)').StartsWith('/tmp'))">true</_DotNetDocsSharedTemp>
+        <_DotNetDocsSharedTemp Condition="$([System.String]::Copy('$(_DotNetDocsSystemTemp)').StartsWith('/var/tmp'))">true</_DotNetDocsSharedTemp>
+        <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == '' AND '$(_DotNetDocsSharedTemp)' != 'true'">$(_DotNetDocsSystemTemp)</_DotNetDocsCacheRoot>
+        <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == '' AND '$(XDG_CACHE_HOME)' != ''">$(XDG_CACHE_HOME)</_DotNetDocsCacheRoot>
+        <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == ''">$([System.IO.Path]::Combine($([System.Environment]::GetFolderPath(SpecialFolder.UserProfile)), '.cache'))</_DotNetDocsCacheRoot>
+
+        <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == '' AND '$(CI)' != 'true'">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::Combine('$(_DotNetDocsCacheRoot)', 'DotNetDocs', '$(_SolutionName)', '$(MSBuildProjectName)', 'obj'))))</BaseIntermediateOutputPath>
+        <BaseOutputPath Condition="'$(BaseOutputPath)' == '' AND '$(CI)' != 'true'">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::Combine('$(_DotNetDocsCacheRoot)', 'DotNetDocs', '$(_SolutionName)', '$(MSBuildProjectName)', 'bin'))))</BaseOutputPath>
         <IntermediateOutputPath>$(BaseIntermediateOutputPath)</IntermediateOutputPath>
         <OutputPath>$(BaseOutputPath)</OutputPath>
         <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>

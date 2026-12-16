@@ -100,8 +100,8 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var baselinePath = Path.Combine(projectPath, "Baselines", framework, "MarkdownRenderer", BaselinePermutations.GetName("FileMode", includeInternals), "index.md");
             File.Exists(baselinePath).Should().BeTrue($"the baseline should exist at {baselinePath}; run 'dotnet breakdance generate' to create it");
 
-            var baseline = await File.ReadAllTextAsync(baselinePath, TestContext.CancellationToken);
-            var actual = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), TestContext.CancellationToken);
+            var baseline = await File.ReadAllTextAsync(baselinePath, CurrentTestContext.CancellationToken);
+            var actual = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), CurrentTestContext.CancellationToken);
 
             // Normalize line endings for cross-platform compatibility
             var normalizedActual = actual.ReplaceLineEndings(Environment.NewLine);
@@ -235,7 +235,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var renderer = GetMarkdownRenderer();
             await renderer.RenderAsync(model);
 
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Usage");
             content.Should().Contain("This is assembly usage documentation");
         }
@@ -254,7 +254,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var renderer = GetMarkdownRenderer();
             await renderer.RenderAsync(model);
 
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Examples");
             content.Should().Contain("Example code here");
         }
@@ -273,7 +273,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var renderer = GetMarkdownRenderer();
             await renderer.RenderAsync(model);
 
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Related APIs");
             content.Should().Contain("- System.Object");
             content.Should().Contain("- System.String");
@@ -300,7 +300,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var renderer = GetMarkdownRenderer();
             await renderer.RenderAsync(model);
 
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), CurrentTestContext.CancellationToken);
             content.Should().Contain($"# {model.AssemblyName}");
             content.Should().NotContain("## Overview");
             content.Should().NotContain("## Examples");
@@ -328,7 +328,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var ns = model.Namespaces.First(n => n.Types.Any(t => t.Symbol.Name == "ClassWithMethods"));
             var namespaceName = string.IsNullOrEmpty(ns.Name) ? "global" : ns.Name;
             var typeFileName = $"{namespaceName.Replace('.', context.FileNamingOptions.NamespaceSeparator)}.ClassWithMethods.md";
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, typeFileName), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, typeFileName), CurrentTestContext.CancellationToken);
 
             content.Should().Contain("```csharp");
             content.Should().Contain("public");
@@ -625,7 +625,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await renderer.RenderAssemblyAsync(assembly, _testOutputPath);
 
             var indexPath = Path.Combine(_testOutputPath, "index.md");
-            var content = await File.ReadAllTextAsync(indexPath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(indexPath, CurrentTestContext.CancellationToken);
             content.Should().Contain($"# {assembly.AssemblyName}");
         }
 
@@ -638,7 +638,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
             await renderer.RenderAssemblyAsync(assembly, _testOutputPath);
 
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Usage");
             content.Should().Contain(assembly.Usage);
         }
@@ -651,7 +651,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
             await renderer.RenderAssemblyAsync(assembly, _testOutputPath);
 
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.md"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Namespaces");
             foreach (var ns in assembly.Namespaces)
             {
@@ -700,7 +700,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
             var namespaceName = string.IsNullOrEmpty(ns.Name) ? "global" : ns.Name;
             var nsPath = Path.Combine(_testOutputPath, $"{namespaceName.Replace('.', context.FileNamingOptions.NamespaceSeparator)}.md");
-            var content = await File.ReadAllTextAsync(nsPath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(nsPath, CurrentTestContext.CancellationToken);
 
             content.Should().Contain("## Types");
             if (ns.Types.Any(t => t.Symbol.TypeKind == TypeKind.Class))
@@ -764,7 +764,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var separator = context.FileNamingOptions.NamespaceSeparator;
             var fileName = $"{safeNamespace.Replace('.', separator)}.{safeTypeName}.md";
             var typePath = Path.Combine(_testOutputPath, fileName);
-            var content = await File.ReadAllTextAsync(typePath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(typePath, CurrentTestContext.CancellationToken);
 
             content.Should().Contain($"# {type.Symbol.Name}");
             content.Should().Contain("## Definition");
@@ -795,7 +795,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var separator = context.FileNamingOptions.NamespaceSeparator;
             var fileName = $"{safeNamespace.Replace('.', separator)}.{safeTypeName}.md";
             var typePath = Path.Combine(_testOutputPath, fileName);
-            var content = await File.ReadAllTextAsync(typePath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(typePath, CurrentTestContext.CancellationToken);
 
             content.Should().Contain("## Syntax");
             content.Should().Contain("```csharp");
@@ -825,7 +825,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var separator = context.FileNamingOptions.NamespaceSeparator;
             var fileName = $"{safeNamespace.Replace('.', separator)}.{safeTypeName}.md";
             var typePath = Path.Combine(_testOutputPath, fileName);
-            var content = await File.ReadAllTextAsync(typePath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(typePath, CurrentTestContext.CancellationToken);
 
             content.Should().Contain("## Constructors");
             content.Should().Contain("## Methods");
@@ -1003,16 +1003,16 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
             // Debug: List all files created
             var createdFiles = Directory.GetFiles(_testOutputPath, "*.md");
-            TestContext.WriteLine($"Created files in {_testOutputPath}:");
+            CurrentTestContext.WriteLine($"Created files in {_testOutputPath}:");
             foreach (var file in createdFiles)
             {
-                TestContext.WriteLine($"  - {Path.GetFileName(file)}");
+                CurrentTestContext.WriteLine($"  - {Path.GetFileName(file)}");
             }
 
             var outputFile = Path.Combine(_testOutputPath, "CloudNimble-DotNetDocs-Tests-Shared-Enums.SimpleEnum.md");
             File.Exists(outputFile).Should().BeTrue("Output file should exist");
 
-            var content = await File.ReadAllTextAsync(outputFile, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(outputFile, CurrentTestContext.CancellationToken);
 
             // Check that enum values section is present
             content.Should().Contain("## Values", "Should have Values section");
@@ -1045,7 +1045,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await renderer.RenderTypeAsync(flagsEnum!, assembly.Namespaces.First(n => n.Types.Contains(flagsEnum!)), _testOutputPath);
 
             var outputFile = Path.Combine(_testOutputPath, "CloudNimble-DotNetDocs-Tests-Shared-Enums.FlagsEnum.md");
-            var content = await File.ReadAllTextAsync(outputFile, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(outputFile, CurrentTestContext.CancellationToken);
 
             // Check that Flags attribute is mentioned
             content.Should().Contain("[Flags]", "Should indicate Flags attribute");
@@ -1074,7 +1074,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await renderer.RenderTypeAsync(byteEnum!, assembly.Namespaces.First(n => n.Types.Contains(byteEnum!)), _testOutputPath);
 
             var outputFile = Path.Combine(_testOutputPath, "CloudNimble-DotNetDocs-Tests-Shared-Enums.ByteEnum.md");
-            var content = await File.ReadAllTextAsync(outputFile, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(outputFile, CurrentTestContext.CancellationToken);
 
             // Check that underlying type is shown
             content.Should().Contain("**Underlying Type:** byte", "Should show byte as underlying type");
@@ -1102,7 +1102,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         /// </remarks>
         //[TestMethod]
         //[DataRow(projectPath)]
-        [BreakdanceManifestGenerator]
+        [BreakdanceBaseline]
         public async Task GenerateMarkdownBaselines(string projectPath)
         {
             foreach (var namespaceMode in new[] { NamespaceMode.File, NamespaceMode.Folder })

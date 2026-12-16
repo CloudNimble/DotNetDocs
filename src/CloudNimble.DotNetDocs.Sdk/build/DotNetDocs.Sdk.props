@@ -16,9 +16,19 @@
     <IsPublishable>false</IsPublishable>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     
-    <!-- Redirect output to temp to keep docs folders clean -->
-    <BaseIntermediateOutputPath>$(TEMP)\$(SolutionName)\$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(TEMP)\$(SolutionName)\$(MSBuildProjectName)\bin\</BaseOutputPath>
+    <!-- Keep in sync with Sdk/Sdk.props: reclaimable per-user cache, never shared /tmp. -->
+    <_SolutionName Condition="'$(SolutionName)' != ''">$(SolutionName)</_SolutionName>
+    <_SolutionName Condition="'$(SolutionName)' == '' AND '$(SolutionFileName)' != ''">$([System.IO.Path]::GetFileNameWithoutExtension('$(SolutionFileName)'))</_SolutionName>
+    <_SolutionName Condition="'$(_SolutionName)' == ''">Documentation</_SolutionName>
+    <_DotNetDocsCacheRoot Condition="'$(DotNetDocsCacheRoot)' != ''">$(DotNetDocsCacheRoot)</_DotNetDocsCacheRoot>
+    <_DotNetDocsSystemTemp Condition="'$(_DotNetDocsSystemTemp)' == ''">$([System.IO.Path]::GetTempPath())</_DotNetDocsSystemTemp>
+    <_DotNetDocsSharedTemp Condition="$([System.String]::Copy('$(_DotNetDocsSystemTemp)').StartsWith('/tmp'))">true</_DotNetDocsSharedTemp>
+    <_DotNetDocsSharedTemp Condition="$([System.String]::Copy('$(_DotNetDocsSystemTemp)').StartsWith('/var/tmp'))">true</_DotNetDocsSharedTemp>
+    <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == '' AND '$(_DotNetDocsSharedTemp)' != 'true'">$(_DotNetDocsSystemTemp)</_DotNetDocsCacheRoot>
+    <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == '' AND '$(XDG_CACHE_HOME)' != ''">$(XDG_CACHE_HOME)</_DotNetDocsCacheRoot>
+    <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == ''">$([System.IO.Path]::Combine($([System.Environment]::GetFolderPath(SpecialFolder.UserProfile)), '.cache'))</_DotNetDocsCacheRoot>
+    <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == '' AND '$(CI)' != 'true'">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::Combine('$(_DotNetDocsCacheRoot)', 'DotNetDocs', '$(_SolutionName)', '$(MSBuildProjectName)', 'obj'))))</BaseIntermediateOutputPath>
+    <BaseOutputPath Condition="'$(BaseOutputPath)' == '' AND '$(CI)' != 'true'">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::Combine('$(_DotNetDocsCacheRoot)', 'DotNetDocs', '$(_SolutionName)', '$(MSBuildProjectName)', 'bin'))))</BaseOutputPath>
   </PropertyGroup>
 
 </Project>

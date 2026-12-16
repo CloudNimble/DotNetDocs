@@ -684,7 +684,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
 
             var sourceDir = Path.Combine(_tempDirectory!, "refSource");
             Directory.CreateDirectory(sourceDir);
-            await File.WriteAllTextAsync(Path.Combine(sourceDir, "test.md"), "Reference content", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(sourceDir, "test.md"), "Reference content", CurrentTestContext.CancellationToken);
 
             context.DocumentationReferences.Add(new DocumentationReference
             {
@@ -774,7 +774,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
             context.ConceptualPath = Path.Combine(_tempDirectory!, "conceptual");
 
             Directory.CreateDirectory(context.ConceptualPath);
-            await File.WriteAllTextAsync(Path.Combine(context.ConceptualPath, "summary.mdz"), "Global namespace summary", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(context.ConceptualPath, "summary.mdz"), "Global namespace summary", CurrentTestContext.CancellationToken);
 
             var assembly = await GetSingleTestAssembly();
 
@@ -801,7 +801,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
 System.Linq.Enumerable
 <!-- This is a comment -->
 System.String";
-            await File.WriteAllTextAsync(Path.Combine(nsPath, "related-apis.mdz"), relatedApisContent, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(nsPath, "related-apis.mdz"), relatedApisContent, CurrentTestContext.CancellationToken);
 
             var assembly = await GetSingleTestAssembly();
 
@@ -829,7 +829,7 @@ System.String";
 
             var relatedApisContent = @"CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.BaseClass
 CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
-            await File.WriteAllTextAsync(Path.Combine(typePath, "related-apis.mdz"), relatedApisContent, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(typePath, "related-apis.mdz"), relatedApisContent, CurrentTestContext.CancellationToken);
 
             var assembly = await GetSingleTestAssembly();
 
@@ -865,7 +865,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
                 Directory.CreateDirectory(memberDir);
 
                 var relatedApisContent = "System.String.Empty\nSystem.String.IsNullOrWhiteSpace";
-                await File.WriteAllTextAsync(Path.Combine(memberDir, "related-apis.mdz"), relatedApisContent, TestContext.CancellationToken);
+                await File.WriteAllTextAsync(Path.Combine(memberDir, "related-apis.mdz"), relatedApisContent, CurrentTestContext.CancellationToken);
 
                 await manager.LoadConceptualAsync(assembly);
 
@@ -886,7 +886,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             Directory.CreateDirectory(nsPath);
 
             var placeholderContent = "<!-- TODO: REMOVE THIS COMMENT AFTER YOU CUSTOMIZE THIS CONTENT -->";
-            await File.WriteAllTextAsync(Path.Combine(nsPath, "related-apis.mdz"), placeholderContent, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(nsPath, "related-apis.mdz"), placeholderContent, CurrentTestContext.CancellationToken);
 
             var assembly = await GetSingleTestAssembly();
 
@@ -907,12 +907,12 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             var nsPath = Path.Combine(context.ConceptualPath, "CloudNimble", "DotNetDocs", "Tests", "Shared", "BasicScenarios");
             Directory.CreateDirectory(nsPath);
 
-            await File.WriteAllTextAsync(Path.Combine(nsPath, "summary.mdz"), "Summary content", TestContext.CancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(nsPath, "usage.mdz"), "Usage content", TestContext.CancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(nsPath, "examples.mdz"), "Examples content", TestContext.CancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(nsPath, "best-practices.mdz"), "Best practices content", TestContext.CancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(nsPath, "patterns.mdz"), "Patterns content", TestContext.CancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(nsPath, "considerations.mdz"), "Considerations content", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(nsPath, "summary.mdz"), "Summary content", CurrentTestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(nsPath, "usage.mdz"), "Usage content", CurrentTestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(nsPath, "examples.mdz"), "Examples content", CurrentTestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(nsPath, "best-practices.mdz"), "Best practices content", CurrentTestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(nsPath, "patterns.mdz"), "Patterns content", CurrentTestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(nsPath, "considerations.mdz"), "Considerations content", CurrentTestContext.CancellationToken);
 
             var assembly = await GetSingleTestAssembly();
 
@@ -938,11 +938,11 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             var typePath = Path.Combine(context.ConceptualPath, "CloudNimble", "DotNetDocs", "Tests", "Shared", "BasicScenarios", "SimpleClass");
             Directory.CreateDirectory(typePath);
 
-            await File.WriteAllTextAsync(Path.Combine(typePath, "usage.mdz"), "Type usage", TestContext.CancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(typePath, "examples.mdz"), "Type examples", TestContext.CancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(typePath, "best-practices.mdz"), "Type best practices", TestContext.CancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(typePath, "patterns.mdz"), "Type patterns", TestContext.CancellationToken);
-            await File.WriteAllTextAsync(Path.Combine(typePath, "considerations.mdz"), "Type considerations", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(typePath, "usage.mdz"), "Type usage", CurrentTestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(typePath, "examples.mdz"), "Type examples", CurrentTestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(typePath, "best-practices.mdz"), "Type best practices", CurrentTestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(typePath, "patterns.mdz"), "Type patterns", CurrentTestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(typePath, "considerations.mdz"), "Type considerations", CurrentTestContext.CancellationToken);
 
             var assembly = await GetSingleTestAssembly();
 
@@ -973,7 +973,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             Directory.CreateDirectory(testDir);
 
             var contentWithBom = "\uFEFFTest content with BOM";
-            await File.WriteAllTextAsync(Path.Combine(testDir, "test.md"), contentWithBom, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(testDir, "test.md"), contentWithBom, CurrentTestContext.CancellationToken);
 
             string? loadedContent = null;
             await manager.LoadConceptualFileAsync(testDir, "test.md", content => loadedContent = content);
@@ -990,7 +990,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             Directory.CreateDirectory(testDir);
 
             var placeholderContent = "<!-- TODO: REMOVE THIS COMMENT AFTER YOU CUSTOMIZE THIS CONTENT -->";
-            await File.WriteAllTextAsync(Path.Combine(testDir, "test.md"), placeholderContent, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(testDir, "test.md"), placeholderContent, CurrentTestContext.CancellationToken);
 
             string? loadedContent = null;
             await manager.LoadConceptualFileAsync(testDir, "test.md", content => loadedContent = content, showPlaceholders: false);
@@ -1006,7 +1006,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             Directory.CreateDirectory(testDir);
 
             var placeholderContent = "<!-- TODO: REMOVE THIS COMMENT AFTER YOU CUSTOMIZE THIS CONTENT -->";
-            await File.WriteAllTextAsync(Path.Combine(testDir, "test.md"), placeholderContent, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(testDir, "test.md"), placeholderContent, CurrentTestContext.CancellationToken);
 
             string? loadedContent = null;
             await manager.LoadConceptualFileAsync(testDir, "test.md", content => loadedContent = content, showPlaceholders: true);
@@ -1021,7 +1021,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             var testDir = Path.Combine(_tempDirectory!, "emptyTest");
             Directory.CreateDirectory(testDir);
 
-            await File.WriteAllTextAsync(Path.Combine(testDir, "empty.md"), "", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(testDir, "empty.md"), "", CurrentTestContext.CancellationToken);
 
             bool setterCalled = false;
             await manager.LoadConceptualFileAsync(testDir, "empty.md", content => setterCalled = true);
@@ -1036,7 +1036,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             var testDir = Path.Combine(_tempDirectory!, "whitespaceTest");
             Directory.CreateDirectory(testDir);
 
-            await File.WriteAllTextAsync(Path.Combine(testDir, "whitespace.md"), "   \n\t\r\n   ", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(testDir, "whitespace.md"), "   \n\t\r\n   ", CurrentTestContext.CancellationToken);
 
             bool setterCalled = false;
             await manager.LoadConceptualFileAsync(testDir, "whitespace.md", content => setterCalled = true);
@@ -1065,7 +1065,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             Directory.CreateDirectory(testDir);
 
             var contentWithWhitespace = "\n\n  Content with whitespace  \n\n";
-            await File.WriteAllTextAsync(Path.Combine(testDir, "trim.md"), contentWithWhitespace, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(testDir, "trim.md"), contentWithWhitespace, CurrentTestContext.CancellationToken);
 
             string? loadedContent = null;
             await manager.LoadConceptualFileAsync(testDir, "trim.md", content => loadedContent = content);
@@ -1081,7 +1081,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             Directory.CreateDirectory(testDir);
 
             var contentWithBomAndWhitespace = "\uFEFF  \n\nActual content\n\n  ";
-            await File.WriteAllTextAsync(Path.Combine(testDir, "combined.md"), contentWithBomAndWhitespace, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(testDir, "combined.md"), contentWithBomAndWhitespace, CurrentTestContext.CancellationToken);
 
             string? loadedContent = null;
             await manager.LoadConceptualFileAsync(testDir, "combined.md", content => loadedContent = content);
@@ -1100,7 +1100,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             Directory.CreateDirectory(testDir);
 
             var placeholderWithWhitespace = "  \n  <!-- TODO: REMOVE THIS COMMENT AFTER YOU CUSTOMIZE THIS CONTENT -->  \n";
-            await File.WriteAllTextAsync(Path.Combine(testDir, "placeholder.md"), placeholderWithWhitespace, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(testDir, "placeholder.md"), placeholderWithWhitespace, CurrentTestContext.CancellationToken);
 
             string? loadedContent = null;
             await manager.LoadConceptualFileAsync(testDir, "placeholder.md", content => loadedContent = content, showPlaceholders: false);
@@ -1116,7 +1116,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             Directory.CreateDirectory(testDir);
 
             var normalContent = "This is normal content\nWith multiple lines\nAnd no placeholder";
-            await File.WriteAllTextAsync(Path.Combine(testDir, "normal.md"), normalContent, TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(testDir, "normal.md"), normalContent, CurrentTestContext.CancellationToken);
 
             string? loadedContent = null;
             await manager.LoadConceptualFileAsync(testDir, "normal.md", content => loadedContent = content, showPlaceholders: false);
@@ -1664,7 +1664,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
 
             var sourceDir = Path.Combine(_tempDirectory!, "reference-source");
             Directory.CreateDirectory(sourceDir);
-            await File.WriteAllTextAsync(Path.Combine(sourceDir, "test.mdx"), "# Test", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(sourceDir, "test.mdx"), "# Test", CurrentTestContext.CancellationToken);
 
             context.DocumentationReferences.Add(new DocumentationReference
             {
@@ -1723,7 +1723,7 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             Directory.CreateDirectory(directory);
 
             var content = "\uFEFF   \r\n  Test Content  \r\n   ";
-            await File.WriteAllTextAsync(Path.Combine(directory, "test.md"), content, new System.Text.UTF8Encoding(true), TestContext.CancellationToken);
+            await File.WriteAllTextAsync(Path.Combine(directory, "test.md"), content, new System.Text.UTF8Encoding(true), CurrentTestContext.CancellationToken);
 
             string? result = null;
             await manager.LoadConceptualFileAsync(directory, "test.md", s => result = s, showPlaceholders: false);

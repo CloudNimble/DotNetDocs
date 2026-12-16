@@ -284,7 +284,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var sampleClassFile = Directory.GetFiles(_testOutputPath, "*SampleClass.mdx").FirstOrDefault();
             sampleClassFile.Should().NotBeNull();
 
-            var content = await File.ReadAllTextAsync(sampleClassFile!, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(sampleClassFile!, CurrentTestContext.CancellationToken);
             content.Should().Contain("icon: file-brackets-curly", "Class should use file-code icon");
         }
 
@@ -307,7 +307,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             await GetMintlifyRenderer().RenderAsync(model);
 
             // Assert
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Usage");
             content.Should().Contain("This is assembly usage documentation");
         }
@@ -327,7 +327,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             await GetMintlifyRenderer().RenderAsync(model);
 
             // Assert
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Examples");
             content.Should().Contain("Example code here");
         }
@@ -347,7 +347,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             await GetMintlifyRenderer().RenderAsync(model);
 
             // Assert
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Related APIs");
             content.Should().Contain("- System.Object");
             content.Should().Contain("- System.String");
@@ -374,7 +374,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             await GetMintlifyRenderer().RenderAsync(model);
 
             // Assert
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), CurrentTestContext.CancellationToken);
             content.Should().Contain("title: Overview");
             content.Should().Contain("## Namespaces");
             content.Should().NotContain("## Overview");
@@ -404,7 +404,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var ns = model.Namespaces.First(n => n.Types.Any(t => t.Symbol.Name == "ClassWithMethods"));
             var namespaceName = string.IsNullOrEmpty(ns.Name) ? "global" : ns.Name;
             var typeFileName = $"{namespaceName.Replace('.', '-')}.ClassWithMethods.mdx";
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, typeFileName), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, typeFileName), CurrentTestContext.CancellationToken);
 
             content.Should().Contain("```csharp");
             content.Should().Contain("public");
@@ -691,7 +691,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             File.Exists(indexPath).Should().BeTrue();
             
             // Check frontmatter
-            var content = await File.ReadAllTextAsync(indexPath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(indexPath, CurrentTestContext.CancellationToken);
             content.Should().StartWith("---");
             content.Should().Contain("title:");
             content.Should().Contain("icon: cube");
@@ -705,7 +705,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             await GetMintlifyRenderer().RenderAssemblyAsync(assembly, _testOutputPath);
 
             var indexPath = Path.Combine(_testOutputPath, "index.mdx");
-            var content = await File.ReadAllTextAsync(indexPath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(indexPath, CurrentTestContext.CancellationToken);
             content.Should().Contain("title: Overview");
             content.Should().Contain("## Namespaces");
         }
@@ -718,7 +718,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
 
             await GetMintlifyRenderer().RenderAssemblyAsync(assembly, _testOutputPath);
 
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Usage");
             content.Should().Contain(assembly.Usage);
         }
@@ -730,7 +730,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
 
             await GetMintlifyRenderer().RenderAssemblyAsync(assembly, _testOutputPath);
 
-            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), CurrentTestContext.CancellationToken);
             content.Should().Contain("## Namespaces");
             foreach (var ns in assembly.Namespaces)
             {
@@ -762,7 +762,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             File.Exists(nsPath).Should().BeTrue();
             
             // Check frontmatter
-            var content = await File.ReadAllTextAsync(nsPath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(nsPath, CurrentTestContext.CancellationToken);
             content.Should().StartWith("---");
             content.Should().Contain("title:");
             content.Should().Contain("icon:");
@@ -781,7 +781,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
 
             var namespaceName = string.IsNullOrEmpty(ns.Name) ? "global" : ns.Name;
             var nsPath = Path.Combine(_testOutputPath, $"{namespaceName.Replace('.', GetService<ProjectContext>().FileNamingOptions.NamespaceSeparator)}.mdx");
-            var content = await File.ReadAllTextAsync(nsPath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(nsPath, CurrentTestContext.CancellationToken);
 
             content.Should().Contain("## Types");
             if (ns.Types.Any(t => t.Symbol.TypeKind == TypeKind.Class))
@@ -821,7 +821,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             File.Exists(typePath).Should().BeTrue();
             
             // Check frontmatter
-            var content = await File.ReadAllTextAsync(typePath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(typePath, CurrentTestContext.CancellationToken);
             content.Should().StartWith("---");
             content.Should().Contain("title:");
             content.Should().Contain("icon:");
@@ -847,7 +847,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var separator = GetService<ProjectContext>().FileNamingOptions.NamespaceSeparator;
             var fileName = $"{safeNamespace.Replace('.', separator)}.{safeTypeName}.mdx";
             var typePath = Path.Combine(_testOutputPath, fileName);
-            var content = await File.ReadAllTextAsync(typePath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(typePath, CurrentTestContext.CancellationToken);
 
             //content.Should().Contain($"# {type.Symbol.Name}");
             content.Should().Contain("## Definition");
@@ -876,7 +876,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var separator = GetService<ProjectContext>().FileNamingOptions.NamespaceSeparator;
             var fileName = $"{safeNamespace.Replace('.', separator)}.{safeTypeName}.mdx";
             var typePath = Path.Combine(_testOutputPath, fileName);
-            var content = await File.ReadAllTextAsync(typePath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(typePath, CurrentTestContext.CancellationToken);
 
             content.Should().Contain("## Syntax");
             content.Should().Contain("```csharp");
@@ -904,7 +904,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var separator = GetService<ProjectContext>().FileNamingOptions.NamespaceSeparator;
             var fileName = $"{safeNamespace.Replace('.', separator)}.{safeTypeName}.mdx";
             var typePath = Path.Combine(_testOutputPath, fileName);
-            var content = await File.ReadAllTextAsync(typePath, TestContext.CancellationToken);
+            var content = await File.ReadAllTextAsync(typePath, CurrentTestContext.CancellationToken);
 
             content.Should().Contain("## Constructors");
             content.Should().Contain("## Methods");
@@ -1097,12 +1097,12 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
         {
             // Arrange - Create additional MDX files in the documentation root
             var testMdxFile = Path.Combine(_testOutputPath, "getting-started.mdx");
-            await File.WriteAllTextAsync(testMdxFile, "---\ntitle: Getting Started\n---\n# Getting Started\n\nThis is additional content.", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(testMdxFile, "---\ntitle: Getting Started\n---\n# Getting Started\n\nThis is additional content.", CurrentTestContext.CancellationToken);
 
             var subDir = Path.Combine(_testOutputPath, "guides");
             Directory.CreateDirectory(subDir);
             var guideMdxFile = Path.Combine(subDir, "tutorial.mdx");
-            await File.WriteAllTextAsync(guideMdxFile, "---\ntitle: Tutorial\n---\n# Tutorial\n\nThis is a tutorial.", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(guideMdxFile, "---\ntitle: Tutorial\n---\n# Tutorial\n\nThis is a tutorial.", CurrentTestContext.CancellationToken);
 
             var assemblyPath = typeof(SampleClass).Assembly.Location;
             var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
@@ -1118,7 +1118,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var docsJsonPath = Path.Combine(_testOutputPath, "docs.json");
             File.Exists(docsJsonPath).Should().BeTrue("docs.json should be created");
             
-            var docsJsonContent = await File.ReadAllTextAsync(docsJsonPath, TestContext.CancellationToken);
+            var docsJsonContent = await File.ReadAllTextAsync(docsJsonPath, CurrentTestContext.CancellationToken);
             docsJsonContent.Should().Contain("getting-started", "Additional MDX file should be included in navigation");
             docsJsonContent.Should().Contain("guides", "Subdirectory with MDX files should be included in navigation");
             docsJsonContent.Should().Contain("tutorial", "Tutorial file should be included in navigation");
@@ -1129,7 +1129,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
         {
             // Arrange - Create an existing index.mdx file in the root
             var existingIndexFile = Path.Combine(_testOutputPath, "index.mdx");
-            await File.WriteAllTextAsync(existingIndexFile, "---\ntitle: Custom Index\n---\n# Custom Index\n\nThis is a custom index page.", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(existingIndexFile, "---\ntitle: Custom Index\n---\n# Custom Index\n\nThis is a custom index page.", CurrentTestContext.CancellationToken);
 
             var assemblyPath = typeof(SampleClass).Assembly.Location;
             var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
@@ -1145,7 +1145,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var docsJsonPath = Path.Combine(_testOutputPath, "docs.json");
             File.Exists(docsJsonPath).Should().BeTrue("docs.json should be created");
             
-            var docsJsonContent = await File.ReadAllTextAsync(docsJsonPath, TestContext.CancellationToken);
+            var docsJsonContent = await File.ReadAllTextAsync(docsJsonPath, CurrentTestContext.CancellationToken);
 
             // Count occurrences of "index" in the navigation
             var indexCount = docsJsonContent.Split("\"index\"").Length - 1;
@@ -1159,13 +1159,13 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var apiReferenceDir = Path.Combine(_testOutputPath, "api-reference");
             Directory.CreateDirectory(apiReferenceDir);
             var apiFile = Path.Combine(apiReferenceDir, "some-api.mdx");
-            await File.WriteAllTextAsync(apiFile, "---\ntitle: Some API\n---\n# Some API\n\nThis should be excluded.", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(apiFile, "---\ntitle: Some API\n---\n# Some API\n\nThis should be excluded.", CurrentTestContext.CancellationToken);
 
             // Also add a legitimate additional file
             var guidesDir = Path.Combine(_testOutputPath, "guides");
             Directory.CreateDirectory(guidesDir);
             var guideFile = Path.Combine(guidesDir, "tutorial.mdx");
-            await File.WriteAllTextAsync(guideFile, "---\ntitle: Tutorial\n---\n# Tutorial\n\nThis should be included.", TestContext.CancellationToken);
+            await File.WriteAllTextAsync(guideFile, "---\ntitle: Tutorial\n---\n# Tutorial\n\nThis should be included.", CurrentTestContext.CancellationToken);
 
             var assemblyPath = typeof(SampleClass).Assembly.Location;
             var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
@@ -1181,7 +1181,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var docsJsonPath = Path.Combine(_testOutputPath, "docs.json");
             File.Exists(docsJsonPath).Should().BeTrue("docs.json should be created");
             
-            var docsJsonContent = await File.ReadAllTextAsync(docsJsonPath, TestContext.CancellationToken);
+            var docsJsonContent = await File.ReadAllTextAsync(docsJsonPath, CurrentTestContext.CancellationToken);
             
             // Should contain the guides content but NOT the api-reference content from discovery
             docsJsonContent.Should().Contain("guides", "Guides folder should be discovered");
@@ -1215,7 +1215,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             var docsJsonPath = Path.Combine(_testOutputPath, "docs.json");
             File.Exists(docsJsonPath).Should().BeTrue("docs.json should be created");
             
-            var docsJsonContent = await File.ReadAllTextAsync(docsJsonPath, TestContext.CancellationToken);
+            var docsJsonContent = await File.ReadAllTextAsync(docsJsonPath, CurrentTestContext.CancellationToken);
             
             // Should contain the generated index and API reference content, but no additional content
             docsJsonContent.Should().Contain("\"index\"", "Generated index should be present");
@@ -1893,7 +1893,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
         /// </remarks>
         //[TestMethod]
         //[DataRow(projectPath)]
-        [BreakdanceManifestGenerator]
+        [BreakdanceBaseline]
         public async Task GenerateMintlifyBaselines(string projectPath)
         {
             foreach (var includeInternals in new[] { false, true })

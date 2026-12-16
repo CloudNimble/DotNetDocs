@@ -57,7 +57,7 @@ The service collection for chaining.
 #### Examples
 
 ```csharp
-services.AddDocEnricher&lt;ConceptualContentEnricher&gt;();
+services.AddDocEnricher<ConceptualContentEnricher>();
 ```
 
 #### Remarks
@@ -95,7 +95,7 @@ The service collection for chaining.
 #### Examples
 
 ```csharp
-services.AddDocRenderer&lt;MyCustomRenderer&gt;();
+services.AddDocRenderer<MyCustomRenderer>();
 ```
 
 #### Remarks
@@ -132,7 +132,7 @@ The service collection for chaining.
 #### Examples
 
 ```csharp
-services.AddDocTransformer&lt;InheritDocTransformer&gt;();
+services.AddDocTransformer<InheritDocTransformer>();
 ```
 
 #### Remarks
@@ -167,7 +167,7 @@ The service collection for chaining.
 #### Examples
 
 ```csharp
-services.AddDotNetDocs(context =&gt;
+services.AddDotNetDocs(context =>
 {
     context.OutputPath = "docs/api";
     context.ShowPlaceholders = false;
@@ -210,7 +210,7 @@ The service collection for chaining.
 #### Examples
 
 ```csharp
-services.AddDotNetDocsCore(context =&gt;
+services.AddDotNetDocsCore(context =>
 {
     context.OutputPath = "docs";
 });
@@ -251,13 +251,13 @@ The service collection for chaining.
 #### Examples
 
 ```csharp
-services.AddDotNetDocsPipeline(pipeline =&gt;
+services.AddDotNetDocsPipeline(pipeline =>
 {
     pipeline
         .UseMarkdownRenderer()
-        .UseJsonRenderer(options =&gt; options.WriteIndented = true)
-        .AddEnricher&lt;MyCustomEnricher&gt;()
-        .ConfigureContext(ctx =&gt; ctx.OutputPath = "docs");
+        .UseJsonRenderer(options => options.WriteIndented = true)
+        .AddEnricher<MyCustomEnricher>()
+        .ConfigureContext(ctx => ctx.OutputPath = "docs");
 });
 ```
 
@@ -288,7 +288,7 @@ The service collection for chaining.
 #### Examples
 
 ```csharp
-services.AddJsonRenderer(options =&gt;
+services.AddJsonRenderer(options =>
 {
     options.WriteIndented = true;
     options.IncludeNullValues = false;
@@ -395,7 +395,7 @@ The service collection for chaining.
 #### Examples
 
 ```csharp
-services.AddMintlifyRenderer&lt;CustomMintlifyRenderer&gt;();
+services.AddMintlifyRenderer<CustomMintlifyRenderer>();
 ```
 
 #### Remarks
@@ -472,7 +472,7 @@ The service collection for chaining.
 #### Examples
 
 ```csharp
-services.AddMintlifyServices(options =&gt;
+services.AddMintlifyServices(options =>
 {
     options.GenerateDocsJson = true;
     options.IncludeIcons = true;

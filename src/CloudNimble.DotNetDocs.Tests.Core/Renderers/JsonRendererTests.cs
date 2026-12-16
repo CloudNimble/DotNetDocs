@@ -105,8 +105,8 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             
             File.Exists(baselinePath).Should().BeTrue($"the baseline should exist at {baselinePath}; run 'dotnet breakdance generate' to create it");
 
-            var baseline = await File.ReadAllTextAsync(baselinePath, TestContext.CancellationToken);
-            var actual = await File.ReadAllTextAsync(actualPath, TestContext.CancellationToken);
+            var baseline = await File.ReadAllTextAsync(baselinePath, CurrentTestContext.CancellationToken);
+            var actual = await File.ReadAllTextAsync(actualPath, CurrentTestContext.CancellationToken);
 
             // Normalize line endings for cross-platform compatibility
             var normalizedActual = actual.ReplaceLineEndings(Environment.NewLine);
@@ -130,7 +130,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             // Assert
             var context = GetService<ProjectContext>();
             var jsonPath = Path.Combine(_testOutputPath, "documentation.json");
-            var json = await File.ReadAllTextAsync(jsonPath, TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(jsonPath, CurrentTestContext.CancellationToken);
             
             Action act = () => JsonDocument.Parse(json);
             act.Should().NotThrow();
@@ -152,7 +152,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await GetJsonRenderer().RenderAsync(model);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             // DocAssembly is serialized directly, so root element is the assembly
@@ -184,7 +184,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
                 var nsPath = Path.Combine(_testOutputPath, fileName);
                 File.Exists(nsPath).Should().BeTrue($"Namespace file {fileName} should exist");
 
-                var json = await File.ReadAllTextAsync(nsPath, TestContext.CancellationToken);
+                var json = await File.ReadAllTextAsync(nsPath, CurrentTestContext.CancellationToken);
                 Action act = () => JsonDocument.Parse(json);
                 act.Should().NotThrow();
             }
@@ -223,7 +223,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             var namespaces = document.RootElement.GetProperty("namespaces");
@@ -248,7 +248,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             var namespaces = document.RootElement.GetProperty("namespaces");
@@ -283,7 +283,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             var namespaces = document.RootElement.GetProperty("namespaces");
@@ -328,7 +328,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             var namespaces = document.RootElement.GetProperty("namespaces");
@@ -382,7 +382,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await GetJsonRenderer().RenderAsync(model);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             // DocAssembly is serialized directly at root level
@@ -422,7 +422,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         /// </remarks>
         //[TestMethod]
         //[DataRow(projectPath)]
-        [BreakdanceManifestGenerator]
+        [BreakdanceBaseline]
         public async Task GenerateJsonBaseline(string projectPath)
         {
             foreach (var includeInternals in new[] { false, true })

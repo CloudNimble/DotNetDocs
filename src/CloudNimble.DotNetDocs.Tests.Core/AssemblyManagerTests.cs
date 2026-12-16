@@ -338,7 +338,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
 
             File.Exists(baselinePath).Should().BeTrue($"the baseline should exist at {fullPath}; run 'dotnet breakdance generate' to create it");
 
-            var baseline = await File.ReadAllTextAsync(baselinePath, TestContext.CancellationToken);
+            var baseline = await File.ReadAllTextAsync(baselinePath, CurrentTestContext.CancellationToken);
 
             // Normalize line endings for cross-platform compatibility
             var normalizedJson = json.ReplaceLineEndings(Environment.NewLine);
@@ -350,7 +350,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
 
         //[TestMethod]
         //[DataRow(projectPath)]
-        [BreakdanceManifestGenerator]
+        [BreakdanceBaseline]
         public async Task GenerateAssemblyBaseline(string projectPath)
         {
             // Use the real Tests.Shared assembly and its XML documentation

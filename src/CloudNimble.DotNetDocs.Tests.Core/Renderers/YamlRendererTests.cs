@@ -148,7 +148,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             // Assert
             var context = GetService<ProjectContext>();
             var yamlPath = Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml");
-            var yaml = await File.ReadAllTextAsync(yamlPath, TestContext.CancellationToken);
+            var yaml = await File.ReadAllTextAsync(yamlPath, CurrentTestContext.CancellationToken);
 
             Action act = () => _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
             act.Should().NotThrow();
@@ -171,7 +171,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await GetYamlRenderer().RenderAsync(model);
 
             // Assert
-            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), TestContext.CancellationToken);
+            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), CurrentTestContext.CancellationToken);
             var document = _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
 
             // DocAssembly is serialized directly at root level
@@ -205,7 +205,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
                 var nsPath = Path.Combine(_testOutputPath, context.ApiReferencePath, nsFileName);
                 File.Exists(nsPath).Should().BeTrue($"Namespace file {nsFileName} should exist");
 
-                var yaml = await File.ReadAllTextAsync(nsPath, TestContext.CancellationToken);
+                var yaml = await File.ReadAllTextAsync(nsPath, CurrentTestContext.CancellationToken);
                 Action act = () => _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
                 act.Should().NotThrow();
             }
@@ -247,7 +247,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             // Assert
             var context = GetService<ProjectContext>();
             var tocPath = Path.Combine(_testOutputPath, context.ApiReferencePath, "toc.yaml");
-            var yaml = await File.ReadAllTextAsync(tocPath, TestContext.CancellationToken);
+            var yaml = await File.ReadAllTextAsync(tocPath, CurrentTestContext.CancellationToken);
             var toc = _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
 
             toc.Should().ContainKey("title");
@@ -277,7 +277,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
             // Assert
             var context = GetService<ProjectContext>();
-            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), TestContext.CancellationToken);
+            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), CurrentTestContext.CancellationToken);
             var document = _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
 
             // DocAssembly is serialized directly at root level
@@ -319,7 +319,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
             // Assert
             var context = GetService<ProjectContext>();
-            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), TestContext.CancellationToken);
+            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), CurrentTestContext.CancellationToken);
             var document = _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
 
             // DocAssembly is serialized directly at root level
@@ -371,7 +371,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
             // Assert
             var context = GetService<ProjectContext>();
-            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), TestContext.CancellationToken);
+            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), CurrentTestContext.CancellationToken);
             var document = _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
 
             // DocAssembly is serialized directly at root level
@@ -450,7 +450,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await GetYamlRenderer().RenderAsync(model);
 
             // Assert
-            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), TestContext.CancellationToken);
+            var yaml = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, context.ApiReferencePath, "documentation.yaml"), CurrentTestContext.CancellationToken);
             var document = _yamlDeserializer.Deserialize<Dictionary<string, object>>(yaml);
 
             // DocAssembly is serialized directly at root level
@@ -599,7 +599,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
                 // YAML renderer includes types within namespace files, not as separate files
                 // So we just check that the namespace file exists
-                var content = await File.ReadAllTextAsync(indexFile, TestContext.CancellationToken);
+                var content = await File.ReadAllTextAsync(indexFile, CurrentTestContext.CancellationToken);
                 content.Should().NotBeNullOrWhiteSpace();
                 content.Should().Contain("types", "Namespace file should include types");
             }
@@ -807,7 +807,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         /// </remarks>
         //[TestMethod]
         //[DataRow(projectPath)]
-        [BreakdanceManifestGenerator]
+        [BreakdanceBaseline]
         public async Task GenerateYamlBaselines(string projectPath)
         {
             foreach (var namespaceMode in new[] { NamespaceMode.File, NamespaceMode.Folder })

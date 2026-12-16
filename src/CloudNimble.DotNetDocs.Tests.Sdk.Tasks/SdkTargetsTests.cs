@@ -180,6 +180,62 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
                 .Should().Contain(Path.GetFullPath(conceptualFile), "files in a custom ConceptualPath should appear in the project");
         }
 
+        [TestMethod]
+        public void SdkProps_RedirectsIntermediateOutput_ToPerUserCacheNotSharedTemp()
+        {
+            var project = LoadDocsProject(string.Empty);
+            var intermediate = project.GetPropertyValue("BaseIntermediateOutputPath");
+            var output = project.GetPropertyValue("BaseOutputPath");
+
+            NormalizePath(intermediate).Should().Be(GetExpectedUserCachePath("Documentation", "Test", "obj"),
+                "obj must live in a directory the current user already owns, not under shared temp");
+            NormalizePath(output).Should().Be(GetExpectedUserCachePath("Documentation", "Test", "bin"),
+                "bin must live next to obj in the per-user cache");
+            NormalizePath(intermediate).Should().NotBe(NormalizePath(Path.Combine(Path.GetTempPath(), "Documentation", "Test", "obj")),
+                "Path.GetTempPath() is /tmp on Unix (mode 1777); a collocated user can plant MSBuild imports there");
+        }
+
+        [TestMethod]
+        public void SdkProps_MSBuildProjectExtensionsPath_MatchesIntermediateOutputWithTrailingSlash()
+        {
+            var project = LoadDocsProject(string.Empty);
+            var extensions = project.GetPropertyValue("MSBuildProjectExtensionsPath");
+
+            NormalizePath(extensions).Should().Be(GetExpectedUserCachePath("Documentation", "Test", "obj"),
+                "NuGet writes $(MSBuildProjectFile).*.props here and Microsoft.Common.props wildcard-imports them");
+            extensions.Should().EndWith(Path.DirectorySeparatorChar.ToString(),
+                "Microsoft.Common.props concatenates MSBuildProjectExtensionsPath and the project file name");
+        }
+
+        [TestMethod]
+        public void SdkProps_WithSolutionName_UsesSolutionNameInCachePath()
+        {
+            var project = LoadDocsProject(string.Empty, new Dictionary<string, string> { ["SolutionName"] = "Bar" });
+
+            NormalizePath(project.GetPropertyValue("BaseIntermediateOutputPath"))
+                .Should().Be(GetExpectedUserCachePath("Bar", "Test", "obj"));
+        }
+
+        [TestMethod]
+        public void SdkProps_WithDotNetDocsCacheRoot_UsesOverride()
+        {
+            var cacheRoot = Path.Combine(_testProjectPath, "cache-root");
+            var project = LoadDocsProject(string.Empty, new Dictionary<string, string> { ["DotNetDocsCacheRoot"] = cacheRoot });
+
+            NormalizePath(project.GetPropertyValue("BaseIntermediateOutputPath"))
+                .Should().Be(NormalizePath(Path.Combine(cacheRoot, "DotNetDocs", "Documentation", "Test", "obj")));
+        }
+
+        [TestMethod]
+        public void SdkProps_WithCI_DoesNotRedirectOutputPaths()
+        {
+            var project = LoadDocsProject(string.Empty, new Dictionary<string, string> { ["CI"] = "true" });
+
+            project.GetPropertyValue("BaseIntermediateOutputPath").Should().BeEmpty(
+                "CI leaves obj next to the project so vulnerability scanners can find restore assets");
+            project.GetPropertyValue("BaseOutputPath").Should().BeEmpty();
+        }
+
         #endregion
 
         #region Private Methods
@@ -220,6 +276,38 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
                 .GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Where(property => property.CanWrite && property.GetCustomAttribute<OutputAttribute>() is null)
                 .Select(property => property.Name);
+        }
+
+        /// <summary>
+        /// Gets the reclaimable per-user cache root the SDK should use for redirected <c>bin</c>/<c>obj</c>.
+        /// </summary>
+        /// <returns>
+        /// OS temp when it is already per-user; otherwise <c>XDG_CACHE_HOME</c> or <c>~/.cache</c> so shared <c>/tmp</c> is never used.
+        /// </returns>
+        private static string GetExpectedUserCacheRoot()
+        {
+            var systemTemp = Path.GetTempPath();
+            if (systemTemp.StartsWith("/tmp", StringComparison.Ordinal) || systemTemp.StartsWith("/var/tmp", StringComparison.Ordinal))
+            {
+                var xdgCacheHome = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
+                return !string.IsNullOrWhiteSpace(xdgCacheHome)
+                    ? xdgCacheHome
+                    : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache");
+            }
+
+            return systemTemp;
+        }
+
+        /// <summary>
+        /// Gets the per-user cache path the SDK should use for redirected <c>bin</c>/<c>obj</c>.
+        /// </summary>
+        /// <param name="solutionName">The solution name segment.</param>
+        /// <param name="projectName">The project name segment.</param>
+        /// <param name="leaf">The <c>obj</c> or <c>bin</c> leaf folder.</param>
+        /// <returns>The full path without a trailing separator.</returns>
+        private static string GetExpectedUserCachePath(string solutionName, string projectName, string leaf)
+        {
+            return NormalizePath(Path.Combine(GetExpectedUserCacheRoot(), "DotNetDocs", solutionName, projectName, leaf));
         }
 
         /// <summary>

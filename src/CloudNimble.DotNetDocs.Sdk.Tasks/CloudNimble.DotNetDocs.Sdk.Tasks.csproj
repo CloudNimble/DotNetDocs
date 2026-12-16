@@ -46,6 +46,8 @@
     <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
         <PackageReference Include="System.ValueTuple" Version="4.*" />
         <PackageReference Include="System.Security.Cryptography.Xml" Version="9.*" />
+        <!-- Microsoft.Build 18.* on net472 pulls System.Text.Json 10.0.14 (GHSA-jhxf-6qff-p2jg, GHSA-mr7c-36pq-2g89). Remove once EasyAF.Core/MSBuild depend on 10.0.16+. -->
+        <PackageReference Include="System.Text.Json" Version="10.*" />
     </ItemGroup>
 
     <!-- Project references for .NET Core/5+ only -->
