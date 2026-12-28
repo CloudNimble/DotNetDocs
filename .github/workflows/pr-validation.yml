@@ -40,23 +40,12 @@ jobs:
       with:
         fetch-depth: 0  # Full history for versioning
 
-    - name: Install .NET versions
-      shell: pwsh
-      run: |
-         Write-Host "📥 Installing .NET versions..."
-         $versions = @("10.0", "11.0")
-         $installDir = if ($IsWindows) { Join-Path $env:ProgramFiles "dotnet" } else { Join-Path $HOME ".dotnet" }
-         foreach ($version in $versions) {
-           Write-Host "Installing .NET $version..."
-           Invoke-WebRequest -Uri "https://dot.net/v1/dotnet-install.ps1" -OutFile "dotnet-install.ps1"
-           ./dotnet-install.ps1 -Channel $version -InstallDir $installDir
-         }
-
-         $installDir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-         "DOTNET_ROOT=$installDir" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-
-         # Verify installation
-         & (Join-Path $installDir "dotnet") --list-sdks
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: |
+          10.0.x
+          11.0.x
 
     - name: Get version variables
       id: version
