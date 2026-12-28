@@ -2,8 +2,8 @@
 
     <PropertyGroup>
         <IsBenchmarkProject Condition="$(MSBuildProjectName.ToLower().EndsWith('.benchmarks'))">true</IsBenchmarkProject>
-        <IsTestProject Condition="$(MSBuildProjectName.ToLower().Contains('.tests.'))">true</IsTestProject>
-        <IsTestAssetProject Condition="$(RepoRelativeProjectDir.Contains('.resources'))">true</IsTestAssetProject>
+        <IsTestAssetProject Condition="$(MSBuildProjectName.ToLower().EndsWith('.tests.shared'))">true</IsTestAssetProject>
+        <IsTestProject Condition="$(MSBuildProjectName.ToLower().Contains('.tests.')) And '$(IsTestAssetProject)' != 'true'">true</IsTestProject>
         <IsSampleProject Condition="$(MSBuildProjectName.ToLower().Contains('.samples.'))">true</IsSampleProject>
         <IsTemplateProject Condition="$(MSBuildProjectName.ToLower().Contains('.templates.'))">true</IsTemplateProject>
         <IsTemplatePackageProject Condition="$(MSBuildProjectName.ToLower().Contains('.templates.package'))">true</IsTemplatePackageProject>
@@ -32,8 +32,8 @@
         <PackageId>$(MSBuildProjectName.Replace('CloudNimble.', ''))</PackageId>
         <Product>DotNetDocs</Product>
         <AssemblyVersion>2.0.0.0</AssemblyVersion>
-        <DotNetDocsPackageVersion Condition="'$(DotNetDocsPackageVersion)' == ''">2.0.0-preview.1</DotNetDocsPackageVersion>
-        <MintlifyPackageVersion Condition="'$(MintlifyPackageVersion)' == ''">2.0.0-preview.1</MintlifyPackageVersion>
+        <DotNetDocsPackageVersion Condition="'$(DotNetDocsPackageVersion)' == ''">2.0.2-preview.1</DotNetDocsPackageVersion>
+        <MintlifyPackageVersion Condition="'$(MintlifyPackageVersion)' == ''">2.0.2-preview.1</MintlifyPackageVersion>
         <Authors>CloudNimble</Authors>
         <Company>CloudNimble, Inc.</Company>
         <RpmPackageVendor>CloudNimble</RpmPackageVendor>
@@ -87,6 +87,9 @@
 
         <!-- Instructs the compiler to use SHA256 instead of SHA1 when adding file hashes to PDBs. -->
         <ChecksumAlgorithm>SHA256</ChecksumAlgorithm>
+
+        <!-- Sdk.Tasks still targets net472 for in-process Visual Studio. Linux/macOS CI builds that TFM from reference assemblies. -->
+        <EnableWindowsTargeting Condition="'$(OS)' != 'Windows_NT'">true</EnableWindowsTargeting>
 
         <!-- Fixes a common error in targets implementing a NoBuild mode. -->
         <BuildProjectReferences Condition=" '$(NoBuild)' == 'true' ">false</BuildProjectReferences>
@@ -152,7 +155,7 @@
         <PackageReference Include="FluentAssertions.Analyzers" Version="0.*" PrivateAssets="All" />
         <PackageReference Include="MSTest" Version="4.*" />
         <PackageReference Include="MSTest.TestFramework" Version="4.*" />
-        <PackageReference Include="Breakdance.Extensions.MSTest2" Version="9.*" />
+        <PackageReference Include="Breakdance.Assemblies" Version="10.*" />
 
         <!-- Enable parallel test execution in MSTest 3 and later. -->
         <AssemblyAttribute Include="Microsoft.VisualStudio.TestTools.UnitTesting.Parallelize">

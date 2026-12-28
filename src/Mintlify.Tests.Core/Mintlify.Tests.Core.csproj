@@ -6,7 +6,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\CloudNimble.DotNetDocs.Tests.Shared\CloudNimble.DotNetDocs.Tests.Shared.csproj" />
-        <ProjectReference Include="..\Mintlify.Core\Mintlify.Core.csproj" />
+        <ProjectReference Include="..\Mintlify.Core\Mintlify.Core.csproj" BreakdancePublicApi="Assembly" />
     </ItemGroup>
 
 </Project>

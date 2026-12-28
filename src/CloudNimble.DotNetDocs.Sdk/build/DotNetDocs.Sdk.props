@@ -16,9 +16,16 @@
     <IsPublishable>false</IsPublishable>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     
-    <!-- Redirect output to temp to keep docs folders clean -->
-    <BaseIntermediateOutputPath>$(TEMP)\$(SolutionName)\$(MSBuildProjectName)\obj\</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(TEMP)\$(SolutionName)\$(MSBuildProjectName)\bin\</BaseOutputPath>
+    <!-- Keep in sync with Sdk/Sdk.props: Windows uses GetTempPath(); Unix uses XDG_CACHE_HOME or ~/.cache. -->
+    <_SolutionName Condition="'$(SolutionName)' != ''">$(SolutionName)</_SolutionName>
+    <_SolutionName Condition="'$(SolutionName)' == '' AND '$(SolutionFileName)' != ''">$([System.IO.Path]::GetFileNameWithoutExtension('$(SolutionFileName)'))</_SolutionName>
+    <_SolutionName Condition="'$(_SolutionName)' == ''">Documentation</_SolutionName>
+    <_DotNetDocsCacheRoot Condition="'$(DotNetDocsCacheRoot)' != ''">$(DotNetDocsCacheRoot)</_DotNetDocsCacheRoot>
+    <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == '' AND '$(OS)' == 'Windows_NT'">$([System.IO.Path]::GetTempPath())</_DotNetDocsCacheRoot>
+    <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == '' AND '$(XDG_CACHE_HOME)' != ''">$(XDG_CACHE_HOME)</_DotNetDocsCacheRoot>
+    <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == ''">$([System.IO.Path]::Combine($([System.Environment]::GetFolderPath(SpecialFolder.UserProfile)), '.cache'))</_DotNetDocsCacheRoot>
+    <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == '' AND '$(CI)' != 'true'">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::Combine('$(_DotNetDocsCacheRoot)', 'DotNetDocs', '$(_SolutionName)', '$(MSBuildProjectName)', 'obj'))))</BaseIntermediateOutputPath>
+    <BaseOutputPath Condition="'$(BaseOutputPath)' == '' AND '$(CI)' != 'true'">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::Combine('$(_DotNetDocsCacheRoot)', 'DotNetDocs', '$(_SolutionName)', '$(MSBuildProjectName)', 'bin'))))</BaseOutputPath>
   </PropertyGroup>
 
 </Project>

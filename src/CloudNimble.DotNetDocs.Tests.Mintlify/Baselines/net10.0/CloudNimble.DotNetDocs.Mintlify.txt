@@ -1,0 +1,259 @@
+------------------------------------------------------------
+CloudNimble.DotNetDocs.Mintlify.dll
+------------------------------------------------------------
+
+public static class CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsMintlify_DotNetDocsBuilderExtensions
+{
+
+	public static CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder UseMintlifyRenderer(this CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder builder)
+
+	public static CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder UseMintlifyRenderer(this CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder builder, System.Action<CloudNimble.DotNetDocs.Mintlify.MintlifyRendererOptions> configureMintlify)
+
+	public static CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder UseMintlifyRenderer<TRenderer>(this CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder builder) where TRenderer : CloudNimble.DotNetDocs.Mintlify.MintlifyRenderer
+
+	public static CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder UseMintlifyRenderer<TRenderer>(this CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder builder, System.Action<CloudNimble.DotNetDocs.Mintlify.MintlifyRendererOptions> configureMintlify) where TRenderer : CloudNimble.DotNetDocs.Mintlify.MintlifyRenderer
+
+}
+
+public class CloudNimble.DotNetDocs.Mintlify.DocsNavigationConfig
+{
+
+	public DocsNavigationConfig()
+
+	public CloudNimble.DotNetDocs.Mintlify.NavigationMode Mode { get; set; }
+
+	public string? Name { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.TabConfig> TrailingTabs { get; set; }
+
+	public CloudNimble.DotNetDocs.Mintlify.NavigationType Type { get; set; }
+
+}
+
+public class CloudNimble.DotNetDocs.Mintlify.MintlifyDocReferenceHandler : CloudNimble.DotNetDocs.Core.MarkdownDocReferenceHandler
+{
+
+	public MintlifyDocReferenceHandler()
+
+	public override CloudNimble.DotNetDocs.Core.Configuration.SupportedDocumentationType DocumentationType { get; }
+
+	public override System.Threading.Tasks.Task ProcessAsync(CloudNimble.DotNetDocs.Core.DocumentationReference reference, string documentationRootPath)
+
+}
+
+public static class CloudNimble.DotNetDocs.Mintlify.MintlifyIcons
+{
+
+	public const string AbstractClass = "shapes"
+
+	public const string Assembly = "cubes"
+
+	public const string AsyncMethod = "rotate"
+
+	public const string Briefcase = "briefcase"
+
+	public const string Builder = "hammer"
+
+	public const string CheckCircle = "check-circle"
+
+	public const string Circle = "circle"
+
+	public const string Class = "file-brackets-curly"
+
+	public const string Constant = "anchor"
+
+	public const string Constructor = "hammer"
+
+	public const string Database = "database"
+
+	public const string Delegate = "arrow-right-arrow-left"
+
+	public const string Enum = "list-ol"
+
+	public const string Error = "circle-xmark"
+
+	public const string Event = "bell"
+
+	public const string Example = "brackets-curly"
+
+	public const string Exchange = "exchange"
+
+	public const string ExtensionMethod = "puzzle-piece"
+
+	public const string Eye = "eye"
+
+	public const string Field = "box"
+
+	public const string Flask = "flask"
+
+	public const string Gamepad = "gamepad"
+
+	public const string Gears = "gears"
+
+	public const string GenericType = "code-branch"
+
+	public const string Globe = "globe"
+
+	public const string Hand = "hand"
+
+	public const string Indexer = "table-cells"
+
+	public const string Industry = "industry"
+
+	public const string Interface = "plug"
+
+	public const string Internal = "building"
+
+	public const string LayerGroup = "layer-group"
+
+	public const string Method = "function"
+
+	public const string Namespace = "folder-tree"
+
+	public const string Namespace_Empty = "folder-open"
+
+	public const string Namespace_Populated = "folder-tree"
+
+	public const string Note = "circle-info"
+
+	public const string Operator = "calculator"
+
+	public const string OverrideMethod = "code-merge"
+
+	public const string Package = "box-isometric"
+
+	public const string Private = "lock"
+
+	public const string Property = "tag"
+
+	public const string Protected = "shield"
+
+	public const string ProtectedInternal = "shield-halved"
+
+	public const string Public = "globe"
+
+	public const string Record = "database"
+
+	public const string Reference = "link"
+
+	public const string SealedClass = "lock"
+
+	public const string Server = "server"
+
+	public const string ShareNodes = "share-nodes"
+
+	public const string StaticClass = "bolt"
+
+	public const string StaticMember = "thumbtack"
+
+	public const string Struct = "cubes"
+
+	public const string VirtualMethod = "code-fork"
+
+	public const string Warning = "triangle-exclamation"
+
+	public const string Wrench = "wrench"
+
+	public static string GetIconForAccessModifier(string accessModifier)
+
+	public static string GetIconForAccessibility(Microsoft.CodeAnalysis.Accessibility accessibility)
+
+	public static string GetIconForAssembly(CloudNimble.DotNetDocs.Core.DocAssembly assembly)
+
+	public static string GetIconForEntity(CloudNimble.DotNetDocs.Core.DocEntity entity)
+
+	public static string GetIconForMember(CloudNimble.DotNetDocs.Core.DocMember member)
+
+	public static string GetIconForMethod(CloudNimble.DotNetDocs.Core.DocMember docMember)
+
+	public static string GetIconForNamespace(CloudNimble.DotNetDocs.Core.DocNamespace ns)
+
+	public static string GetIconForNamespaceSegment(string namespaceName)
+
+	public static string GetIconForType(CloudNimble.DotNetDocs.Core.DocType docType)
+
+	public static string GetIconForTypeByName(string typeName)
+
+}
+
+public class CloudNimble.DotNetDocs.Mintlify.MintlifyRenderer : CloudNimble.DotNetDocs.Core.Renderers.MarkdownRendererBase, CloudNimble.DotNetDocs.Core.IDocRenderer
+{
+
+	public MintlifyRenderer(CloudNimble.DotNetDocs.Core.ProjectContext context, Microsoft.Extensions.Options.IOptions<CloudNimble.DotNetDocs.Mintlify.MintlifyRendererOptions> options, Mintlify.Core.DocsJsonManager docsJsonManager)
+
+	public System.Threading.Tasks.Task RenderAsync(CloudNimble.DotNetDocs.Core.DocAssembly? model)
+
+}
+
+public class CloudNimble.DotNetDocs.Mintlify.MintlifyRendererOptions
+{
+
+	public MintlifyRendererOptions()
+
+	public bool GenerateDocsJson { get; set; }
+
+	public bool GenerateNamespaceIndex { get; set; }
+
+	public bool IncludeIcons { get; set; }
+
+	public System.Collections.Generic.List<string>? NamespaceOrder { get; set; }
+
+	public CloudNimble.DotNetDocs.Mintlify.DocsNavigationConfig Navigation { get; set; }
+
+	public Mintlify.Core.Models.DocsJsonConfig? Template { get; set; }
+
+	public string UnifiedGroupName { get; set; }
+
+}
+
+public enum CloudNimble.DotNetDocs.Mintlify.NavigationMode
+{
+
+	Unified = 0
+
+	ByAssembly = 1
+
+}
+
+public enum CloudNimble.DotNetDocs.Mintlify.NavigationPosition
+{
+
+	Start = 0
+
+	End = 1
+
+}
+
+public enum CloudNimble.DotNetDocs.Mintlify.NavigationType
+{
+
+	Pages = 0
+
+	Tabs = 1
+
+	Products = 2
+
+}
+
+public class CloudNimble.DotNetDocs.Mintlify.Transformers.MintlifyMarkdownTransformer : CloudNimble.DotNetDocs.Core.IDocTransformer
+{
+
+	public MintlifyMarkdownTransformer()
+
+	public System.Threading.Tasks.Task TransformAsync(CloudNimble.DotNetDocs.Core.DocEntity entity)
+
+}
+
+public static class Microsoft.Extensions.DependencyInjection.DotNetDocsMintlify_IServiceCollectionExtensions
+{
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddMintlifyRenderer(this Microsoft.Extensions.DependencyInjection.IServiceCollection services)
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddMintlifyRenderer<TRenderer>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TRenderer : CloudNimble.DotNetDocs.Mintlify.MintlifyRenderer
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddMintlifyServices(this Microsoft.Extensions.DependencyInjection.IServiceCollection services)
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddMintlifyServices(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<CloudNimble.DotNetDocs.Mintlify.MintlifyRendererOptions> configureMintlify)
+
+}
+

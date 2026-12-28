@@ -6,7 +6,7 @@
 
 **Namespace:** CloudNimble.DotNetDocs.Tests.Shared
 
-**Inheritance:** CloudNimble.Breakdance.Extensions.MSTest2.BreakdanceMSTestBase
+**Inheritance:** CloudNimble.Breakdance.Assemblies.BreakdanceTestBase
 
 ## Syntax
 
@@ -23,20 +23,6 @@ CloudNimble.DotNetDocs.Tests.Shared.DotNetDocsTestBase
 ```csharp
 public DotNetDocsTestBase()
 ```
-
-## Properties
-
-### TestContext
-
-#### Syntax
-
-```csharp
-public required Microsoft.VisualStudio.TestTools.UnitTesting.TestContext TestContext { get; set; }
-```
-
-#### Property Value
-
-Type: `Microsoft.VisualStudio.TestTools.UnitTesting.TestContext`
 
 ## Methods
 

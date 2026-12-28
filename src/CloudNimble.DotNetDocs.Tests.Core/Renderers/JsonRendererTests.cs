@@ -22,7 +22,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public class JsonRendererTests : DotNetDocsTestBase
+    public partial class JsonRendererTests : DotNetDocsTestBase
     {
 
         #region Fields
@@ -93,27 +93,22 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             // Arrange
             var assemblyPath = typeof(SimpleClass).Assembly.Location;
             var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
-            GetService<ProjectContext>().IncludedMembers = BaselinePermutations.GetIncludedMembers(includeInternals);
+            GetService<ProjectContext>().IncludedMembers = BaselineHelper.Members(includeInternals);
             var documentationManager = GetService<DocumentationManager>();
 
             // Act
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
             // Assert - Compare against baseline
-            var baselinePath = Path.Combine(projectPath, "Baselines", framework, BaselinePermutations.GetName("JsonRenderer", includeInternals), "documentation.json");
+            var baselinePath = BaselineHelper.File("JsonRenderer", includeInternals, "documentation.json");
             var actualPath = Path.Combine(_testOutputPath, "documentation.json");
             
             File.Exists(baselinePath).Should().BeTrue($"the baseline should exist at {baselinePath}; run 'dotnet breakdance generate' to create it");
 
-            var baseline = await File.ReadAllTextAsync(baselinePath, TestContext.CancellationToken);
-            var actual = await File.ReadAllTextAsync(actualPath, TestContext.CancellationToken);
+            var baseline = await File.ReadAllTextAsync(baselinePath, CurrentTestContext.CancellationToken);
+            var actual = await File.ReadAllTextAsync(actualPath, CurrentTestContext.CancellationToken);
 
-            // Normalize line endings for cross-platform compatibility
-            var normalizedActual = actual.ReplaceLineEndings(Environment.NewLine);
-            var normalizedBaseline = baseline.ReplaceLineEndings(Environment.NewLine);
-
-            normalizedActual.Should().Be(normalizedBaseline,
-                "JSON output has changed. If this is intentional, regenerate baselines using 'dotnet breakdance generate'");
+            BaselineAssert.JsonMatches(actual, baseline);
         }
 
         [TestMethod]
@@ -130,7 +125,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             // Assert
             var context = GetService<ProjectContext>();
             var jsonPath = Path.Combine(_testOutputPath, "documentation.json");
-            var json = await File.ReadAllTextAsync(jsonPath, TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(jsonPath, CurrentTestContext.CancellationToken);
             
             Action act = () => JsonDocument.Parse(json);
             act.Should().NotThrow();
@@ -152,7 +147,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await GetJsonRenderer().RenderAsync(model);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             // DocAssembly is serialized directly, so root element is the assembly
@@ -184,7 +179,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
                 var nsPath = Path.Combine(_testOutputPath, fileName);
                 File.Exists(nsPath).Should().BeTrue($"Namespace file {fileName} should exist");
 
-                var json = await File.ReadAllTextAsync(nsPath, TestContext.CancellationToken);
+                var json = await File.ReadAllTextAsync(nsPath, CurrentTestContext.CancellationToken);
                 Action act = () => JsonDocument.Parse(json);
                 act.Should().NotThrow();
             }
@@ -223,7 +218,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             var namespaces = document.RootElement.GetProperty("namespaces");
@@ -248,7 +243,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             var namespaces = document.RootElement.GetProperty("namespaces");
@@ -283,7 +278,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             var namespaces = document.RootElement.GetProperty("namespaces");
@@ -328,7 +323,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             var namespaces = document.RootElement.GetProperty("namespaces");
@@ -382,7 +377,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             await GetJsonRenderer().RenderAsync(model);
 
             // Assert
-            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), TestContext.CancellationToken);
+            var json = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "documentation.json"), CurrentTestContext.CancellationToken);
             using var document = JsonDocument.Parse(json);
 
             // DocAssembly is serialized directly at root level
@@ -402,32 +397,22 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         #region Baseline Generation
 
         /// <summary>
-        /// Generates baseline files for the JsonRenderer.
-        /// This method is marked with [BreakdanceManifestGenerator] and is called by the Breakdance tool
-        /// to generate baseline files for comparison in unit tests.
+        /// Writes the JsonRenderer baselines for the current target framework.
         /// </summary>
-        /// <param name="projectPath">The root path of the test project where baselines will be stored.</param>
+        /// <param name="projectPath">The test project folder, supplied by Breakdance.</param>
+        /// <param name="tfm">The target framework being generated, supplied by Breakdance.</param>
         /// <remarks>
-        /// This method uses Dependency Injection to get the ProjectContext and JsonRenderer instances.
-        /// It modifies the context properties to configure the output location,
-        /// then uses the renderer from DI (which ensures all dependencies are properly injected).
-        ///
-        /// The baseline generation intentionally does NOT use DocumentationManager.ProcessAsync because
-        /// these are unit test baselines for the renderer itself, not integration test baselines.
-        /// The renderer should be tested in isolation without transformers applied.
-        ///
         /// JSON output is not affected by FileNamingOptions, so one baseline folder is generated per member visibility:
         /// "JsonRenderer" for public members and "JsonRendererWithInternals" for public and internal members. Each is rendered
-        /// in its own DI scope so no renderer state carries from one to the next.
+        /// in its own DI scope so no renderer state carries from one to the next. The renderer is tested in isolation without
+        /// transformers.
         /// </remarks>
-        //[TestMethod]
-        //[DataRow(projectPath)]
-        [BreakdanceManifestGenerator]
-        public async Task GenerateJsonBaseline(string projectPath)
+        [BreakdanceBaseline(PerTfm = true)]
+        public async Task GenerateJsonBaseline(string projectPath, string tfm)
         {
             foreach (var includeInternals in new[] { false, true })
             {
-                var baselinesDir = Path.Combine(projectPath, "Baselines", framework, BaselinePermutations.GetName("JsonRenderer", includeInternals));
+                var baselinesDir = BaselineHelper.WriteFolder(projectPath, tfm, "JsonRenderer", includeInternals);
                 if (!Directory.Exists(baselinesDir))
                 {
                     Directory.CreateDirectory(baselinesDir);
@@ -435,12 +420,10 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
                 using var scope = TestHost.Services.CreateScope();
 
-                // Get context from DI and modify it for baseline generation
                 var context = scope.ServiceProvider.GetRequiredService<ProjectContext>();
                 context.DocumentationRootPath = baselinesDir;
-                context.IncludedMembers = BaselinePermutations.GetIncludedMembers(includeInternals);
+                context.IncludedMembers = BaselineHelper.Members(includeInternals);
 
-                // Get renderer from DI to ensure all dependencies are properly injected
                 var renderer = scope.ServiceProvider.GetServices<IDocRenderer>().OfType<JsonRenderer>().Single();
 
                 var assemblyPath = typeof(SimpleClass).Assembly.Location;

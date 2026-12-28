@@ -18,7 +18,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
     /// Tests for the <see cref="AssemblyManager"/> class.
     /// </summary>
     [TestClass]
-    public class AssemblyManagerTests : DotNetDocsTestBase
+    public partial class AssemblyManagerTests : DotNetDocsTestBase
     {
 
         #region Fields
@@ -314,7 +314,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
         public async Task DocumentAsync_ProducesConsistentBaseline(bool includeInternals)
         {
             var manager = new AssemblyManager(testAssemblyPath, testXmlPath);
-            var context = new ProjectContext(BaselinePermutations.GetIncludedMembers(includeInternals));
+            var context = new ProjectContext(BaselineHelper.Members(includeInternals));
 
             var result = await manager.DocumentAsync(context);
 
@@ -333,45 +333,37 @@ namespace CloudNimble.DotNetDocs.Tests.Core
             var json = SerializeToJson(result);
 
             // Compare against baseline
-            var baselinePath = Path.Combine(projectPath, "Baselines", framework, "AssemblyManager", $"{BaselinePermutations.GetName("BasicAssembly", includeInternals)}.json");
+            var baselinePath = BaselineHelper.NamedFile("AssemblyManager", "BasicAssembly.json", includeInternals);
             var fullPath = Path.GetFullPath(baselinePath);
 
             File.Exists(baselinePath).Should().BeTrue($"the baseline should exist at {fullPath}; run 'dotnet breakdance generate' to create it");
 
-            var baseline = await File.ReadAllTextAsync(baselinePath, TestContext.CancellationToken);
+            var baseline = await File.ReadAllTextAsync(baselinePath, CurrentTestContext.CancellationToken);
 
-            // Normalize line endings for cross-platform compatibility
-            var normalizedJson = json.ReplaceLineEndings(Environment.NewLine);
-            var normalizedBaseline = baseline.ReplaceLineEndings(Environment.NewLine);
-
-            normalizedJson.Should().Be(normalizedBaseline,
-                "Assembly documentation has changed. If this is intentional, regenerate baselines using 'dotnet breakdance generate'");
+            BaselineAssert.JsonMatches(json, baseline);
         }
 
-        //[TestMethod]
-        //[DataRow(projectPath)]
-        [BreakdanceManifestGenerator]
-        public async Task GenerateAssemblyBaseline(string projectPath)
+        /// <summary>
+        /// Writes the AssemblyManager JSON baselines for the current target framework.
+        /// </summary>
+        /// <param name="projectPath">The test project folder, supplied by Breakdance.</param>
+        /// <param name="tfm">The target framework being generated, supplied by Breakdance.</param>
+        [BreakdanceBaseline(PerTfm = true)]
+        public async Task GenerateAssemblyBaseline(string projectPath, string tfm)
         {
             // Use the real Tests.Shared assembly and its XML documentation
             var assemblyPath = typeof(SimpleClass).Assembly.Location;
             var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
-            
-            var directory = Path.Combine(projectPath, "Baselines", framework, "AssemblyManager");
-
-            if (!Directory.Exists(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
 
             // Generate one baseline per member visibility, each from its own manager and context
             foreach (var includeInternals in new[] { false, true })
             {
                 using var manager = new AssemblyManager(assemblyPath, xmlPath);
-                var context = new ProjectContext(BaselinePermutations.GetIncludedMembers(includeInternals));
+                var context = new ProjectContext(BaselineHelper.Members(includeInternals));
                 var result = await manager.DocumentAsync(context);
                 var json = SerializeToJson(result);
-                var baselinePath = Path.Combine(directory, $"{BaselinePermutations.GetName("BasicAssembly", includeInternals)}.json");
+                var baselinePath = BaselineHelper.WriteNamedFile(projectPath, tfm, "AssemblyManager", "BasicAssembly.json", includeInternals);
+                Directory.CreateDirectory(Path.GetDirectoryName(baselinePath)!);
                 Console.WriteLine($"Writing baseline to: {baselinePath}");
                 Console.WriteLine($"Namespace count: {result.Namespaces.Count}");
                 await File.WriteAllTextAsync(baselinePath, json);

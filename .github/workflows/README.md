@@ -12,7 +12,7 @@ Handles building, testing, and deploying packages to NuGet using .NET 11 RC3.
 - Push to `main` or `dev` branches
 - Pull requests to `main` or `dev` (build only, no deployment)
 
-**Platform:** Windows (all jobs run on `windows-latest`)
+**Platform:** `windows-latest` (net11.0, packs), `ubuntu-latest` (net10.0), `macos-latest` (net11.0). Deploy and GitHub releases stay on Windows.
 
 **Versioning:**
 - DotNetDocs and Mintlify.Core version independently (`DotNetDocsPackageVersion` / `MintlifyPackageVersion`).
@@ -34,7 +34,7 @@ Validates pull requests with comprehensive testing.
 **Triggers:**
 - Pull requests to `main` or `dev` branches
 
-**Platform:** Windows only (for .NET 11 support)
+**Platform:** `windows-latest` (net11.0, packs), `ubuntu-latest` (net10.0), `macos-latest` (net11.0)
 
 **Testing:**
 - .NET: 10.0.x and 11.0.x
@@ -216,9 +216,9 @@ If you need to force a new version:
 3. For CI builds, the timestamp ensures automatic uniqueness
 
 ### Windows-Specific Issues
-Since all jobs run on Windows:
+Deploy and pack still run on Windows:
 1. PowerShell syntax is used throughout
-2. Path separators use backslashes in some contexts
+2. Path construction uses `Join-Path` so Linux and macOS test jobs work
 3. File operations use PowerShell cmdlets
 
 ## Adding New Workflows

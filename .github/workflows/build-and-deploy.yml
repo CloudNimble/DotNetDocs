@@ -28,36 +28,14 @@ env:
    SOLUTION_FILE: 'src/CloudNimble.DotNetDocs.slnx'
   
 jobs:
-  build:
+  prepare:
     runs-on: windows-latest
+    timeout-minutes: 5
     outputs:
       version: ${{ steps.version.outputs.VERSION }}
       mintlify_version: ${{ steps.version.outputs.MINTLIFY_VERSION }}
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v7
-      with:
-        fetch-depth: 0  # Full history for versioning
-
-    - name: Install .NET versions
-      shell: pwsh
-      run: |
-         Write-Host "📥 Installing .NET versions..."
-         # Install .NET 10, 11
-         $versions = @("10.0", "11.0")
-         foreach ($version in $versions) {
-           Write-Host "Installing .NET $version..."
-           Invoke-WebRequest -Uri "https://dot.net/v1/dotnet-install.ps1" -OutFile "dotnet-install.ps1"
-           ./dotnet-install.ps1 -Channel $version -InstallDir "$env:ProgramFiles\dotnet"
-         }
-         
-         # Add to PATH for this job
-         echo "$env:ProgramFiles\dotnet" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-         
-         # Verify installation
-         dotnet --list-sdks
-
     - name: Get version variables
       id: version
       shell: pwsh
@@ -124,14 +102,43 @@ jobs:
         Write-Host "📦 DotNetDocs version: $($dotnetDocs.Version)"
         Write-Host "📦 Mintlify version:   $($mintlify.Version)"
 
+  test:
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each OS tests one .NET, so both .NET versions run on a Unix OS and each job does half the work. Windows packs.
+        include:
+          - os: windows-latest
+            frameworks: net11.0
+          - os: ubuntu-latest
+            frameworks: net10.0
+          - os: macos-latest
+            frameworks: net11.0
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
+      with:
+        fetch-depth: 0  # Full history for versioning
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: |
+          10.0.x
+          11.0.x
+
     - name: Update .docsproj SDK references
       shell: pwsh
       run: |
-        $version = "${{ steps.version.outputs.VERSION }}"
+        $version = "${{ needs.prepare.outputs.version }}"
         Write-Host "🔄 Updating .docsproj files to use DotNetDocs.Sdk/$version"
 
         # Find all .docsproj files
-        $docsprojFiles = Get-ChildItem -Path "${{ github.workspace }}\src" -Filter "*.docsproj" -Recurse
+        $docsprojFiles = Get-ChildItem -Path (Join-Path "${{ github.workspace }}" "src") -Filter "*.docsproj" -Recurse
 
         foreach ($file in $docsprojFiles) {
           Write-Host "  📝 Updating $($file.Name)..."
@@ -147,7 +154,7 @@ jobs:
       run: |
         $localFeedPath = "${{ vars.LOCAL_NUGET_FEED }}"
         if ([string]::IsNullOrEmpty($localFeedPath)) {
-          $localFeedPath = "${{ github.workspace }}\local-nuget-feed"
+          $localFeedPath = Join-Path "${{ github.workspace }}" "local-nuget-feed"
         }
         New-Item -Path $localFeedPath -ItemType Directory -Force
         Write-Host "📁 Created local NuGet feed at: $localFeedPath"
@@ -157,7 +164,7 @@ jobs:
       shell: pwsh
       run: |
         $localFeed = "${{ env.LOCAL_NUGET_FEED }}"
-        $configPath = "${{ github.workspace }}\NuGet.config"
+        $configPath = Join-Path "${{ github.workspace }}" "NuGet.config"
         "<?xml version=`"1.0`" encoding=`"utf-8`"?>" | Out-File -FilePath $configPath -Encoding utf8
         "<configuration>" | Add-Content -Path $configPath -Encoding utf8
         "  <packageSources>" | Add-Content -Path $configPath -Encoding utf8
@@ -181,28 +188,30 @@ jobs:
     - name: Build SDK project first
       shell: pwsh
       run: |
-        Write-Host "🔨 Building DotNetDocs.Sdk with version ${{ steps.version.outputs.VERSION }}"
+        Write-Host "🔨 Building DotNetDocs.Sdk with version ${{ needs.prepare.outputs.version }}"
         Write-Host "📦 First, build the SDK Tasks project..."
-        dotnet build src/CloudNimble.DotNetDocs.Sdk.Tasks/CloudNimble.DotNetDocs.Sdk.Tasks.csproj --configuration Release /p:DotNetDocsPackageVersion=${{ steps.version.outputs.VERSION }} /p:MintlifyPackageVersion=${{ steps.version.outputs.MINTLIFY_VERSION }}
+        dotnet build src/CloudNimble.DotNetDocs.Sdk.Tasks/CloudNimble.DotNetDocs.Sdk.Tasks.csproj --configuration Release /p:DotNetDocsPackageVersion=${{ needs.prepare.outputs.version }} /p:MintlifyPackageVersion=${{ needs.prepare.outputs.mintlify_version }}
         Write-Host "✅ SDK Tasks built successfully"
         Write-Host "🔧 Now packing the SDK project..."
-        dotnet pack src/CloudNimble.DotNetDocs.Sdk/CloudNimble.DotNetDocs.Sdk.csproj --configuration Release --output "${{ env.LOCAL_NUGET_FEED }}" /p:DotNetDocsPackageVersion=${{ steps.version.outputs.VERSION }} /p:MintlifyPackageVersion=${{ steps.version.outputs.MINTLIFY_VERSION }}
+        dotnet pack src/CloudNimble.DotNetDocs.Sdk/CloudNimble.DotNetDocs.Sdk.csproj --configuration Release --output "${{ env.LOCAL_NUGET_FEED }}" /p:DotNetDocsPackageVersion=${{ needs.prepare.outputs.version }} /p:MintlifyPackageVersion=${{ needs.prepare.outputs.mintlify_version }}
         Write-Host "📦 SDK package created and pushed to local feed"
 
     - name: Restore dependencies
       run: dotnet restore ${{ env.SOLUTION_FILE }}
 
     - name: Build solution
-      run: dotnet build ${{ env.SOLUTION_FILE }} --configuration Release --no-restore /p:DotNetDocsPackageVersion=${{ steps.version.outputs.VERSION }} /p:MintlifyPackageVersion=${{ steps.version.outputs.MINTLIFY_VERSION }}
+      run: dotnet build ${{ env.SOLUTION_FILE }} --configuration Release --no-restore /p:DotNetDocsPackageVersion=${{ needs.prepare.outputs.version }} /p:MintlifyPackageVersion=${{ needs.prepare.outputs.mintlify_version }}
 
     - name: Test
       working-directory: src
-      run: dotnet test --configuration Release --no-build
+      run: dotnet test --configuration Release --no-build --framework ${{ matrix.frameworks }}
 
     - name: Pack
-      run: dotnet pack ${{ env.SOLUTION_FILE }} --configuration Release --no-build --output ./artifacts /p:DotNetDocsPackageVersion=${{ steps.version.outputs.VERSION }} /p:MintlifyPackageVersion=${{ steps.version.outputs.MINTLIFY_VERSION }}
+      if: runner.os == 'Windows'
+      run: dotnet pack ${{ env.SOLUTION_FILE }} --configuration Release --no-build --output ./artifacts /p:DotNetDocsPackageVersion=${{ needs.prepare.outputs.version }} /p:MintlifyPackageVersion=${{ needs.prepare.outputs.mintlify_version }}
 
     - name: Upload artifacts
+      if: runner.os == 'Windows'
       uses: actions/upload-artifact@v7
       with:
         name: nuget-packages
@@ -210,7 +219,7 @@ jobs:
         retention-days: 7
 
   deploy:
-    needs: build
+    needs: [prepare, test]
     runs-on: windows-latest
     permissions:
       id-token: write
@@ -271,20 +280,12 @@ jobs:
           echo "BRANCH_TYPE=other" >> $env:GITHUB_OUTPUT
         }
 
-    - name: Install .NET versions
-      shell: pwsh
-      run: |
-         Write-Host "📥 Installing .NET versions..."
-         # Install .NET 10, 11
-         $versions = @("10.0", "11.0")
-         foreach ($version in $versions) {
-           Write-Host "Installing .NET $version..."
-           Invoke-WebRequest -Uri "https://dot.net/v1/dotnet-install.ps1" -OutFile "dotnet-install.ps1"
-           ./dotnet-install.ps1 -Channel $version -InstallDir "$env:ProgramFiles\dotnet"
-         }
-         
-         # Add to PATH for this job
-         echo "$env:ProgramFiles\dotnet" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: |
+          10.0.x
+          11.0.x
 
     - name: NuGet login (OIDC)
       uses: NuGet/login@v1
@@ -390,7 +391,7 @@ jobs:
         }
 
   create-release:
-    needs: [build, deploy]
+    needs: [prepare, test, deploy]
     runs-on: windows-latest
     permissions:
       contents: write
@@ -411,8 +412,8 @@ jobs:
     - name: Prepare Release Notes
       shell: pwsh
       run: |
-         $version = "${{ needs.build.outputs.version }}"
-         $mintlifyVersion = "${{ needs.build.outputs.mintlify_version }}"
+         $version = "${{ needs.prepare.outputs.version }}"
+         $mintlifyVersion = "${{ needs.prepare.outputs.mintlify_version }}"
          Write-Host "Creating release for DotNetDocs $version / Mintlify $mintlifyVersion"
 
          $packageList = ""
@@ -446,8 +447,8 @@ jobs:
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v3
       with:
-         tag_name: v${{ needs.build.outputs.version }}
-         name: Release v${{ needs.build.outputs.version }}
+         tag_name: v${{ needs.prepare.outputs.version }}
+         name: Release v${{ needs.prepare.outputs.version }}
          body_path: ./release-notes.md
          generate_release_notes: true
          draft: false

@@ -187,7 +187,7 @@ namespace Test
             var baseReference = baseCompilation.ToMetadataReference();
             var derivedCompilation = CSharpCompilation.Create(
                 "DerivedAssembly",
-                new[] { CSharpSyntaxTree.ParseText(derivedSource, cancellationToken: TestContext.CancellationToken) },
+                new[] { CSharpSyntaxTree.ParseText(derivedSource, cancellationToken: CurrentTestContext.CancellationToken) },
                 new[] { baseReference }.Concat(GetMetadataReferences()),
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
@@ -274,7 +274,7 @@ namespace Test
             var baseReference = baseCompilation.ToMetadataReference();
             var derivedCompilation = CSharpCompilation.Create(
                 "DerivedAssembly",
-                new[] { CSharpSyntaxTree.ParseText(derivedSource, cancellationToken: TestContext.CancellationToken) },
+                new[] { CSharpSyntaxTree.ParseText(derivedSource, cancellationToken: CurrentTestContext.CancellationToken) },
                 new[] { baseReference }.Concat(GetMetadataReferences()),
                 new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 

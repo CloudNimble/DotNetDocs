@@ -84,7 +84,7 @@ The builder for chaining.
 #### Examples
 
 ```csharp
-pipeline.AddEnricher&lt;ConceptualContentEnricher&gt;();
+pipeline.AddEnricher<ConceptualContentEnricher>();
 ```
 
 #### Remarks
@@ -113,7 +113,7 @@ The builder for chaining.
 #### Examples
 
 ```csharp
-pipeline.AddRenderer&lt;MyCustomRenderer&gt;();
+pipeline.AddRenderer<MyCustomRenderer>();
 ```
 
 #### Remarks
@@ -142,7 +142,7 @@ The builder for chaining.
 #### Examples
 
 ```csharp
-pipeline.AddTransformer&lt;InheritDocTransformer&gt;();
+pipeline.AddTransformer<InheritDocTransformer>();
 ```
 
 #### Remarks
@@ -173,7 +173,7 @@ The builder for chaining.
 #### Examples
 
 ```csharp
-pipeline.ConfigureContext(ctx =&gt;
+pipeline.ConfigureContext(ctx =>
 {
     ctx.OutputPath = "docs/api";
     ctx.ShowPlaceholders = false;
@@ -322,7 +322,7 @@ The builder for chaining.
 #### Examples
 
 ```csharp
-pipeline.UseJsonRenderer(options =&gt;
+pipeline.UseJsonRenderer(options =>
 {
     options.WriteIndented = true;
     options.IncludeNullValues = false;
@@ -381,11 +381,11 @@ The builder for chaining.
 #### Examples
 
 ```csharp
-services.AddDotNetDocsPipeline(pipeline =&gt;
+services.AddDotNetDocsPipeline(pipeline =>
 {
     pipeline
         .UseMintlifyRenderer()
-        .ConfigureContext(ctx =&gt; ctx.OutputPath = "docs/api");
+        .ConfigureContext(ctx => ctx.OutputPath = "docs/api");
 });
 ```
 
@@ -423,15 +423,15 @@ The builder for chaining.
 #### Examples
 
 ```csharp
-services.AddDotNetDocsPipeline(pipeline =&gt;
+services.AddDotNetDocsPipeline(pipeline =>
 {
     pipeline
-        .UseMintlifyRenderer(options =&gt;
+        .UseMintlifyRenderer(options =>
         {
             options.GenerateDocsJson = true;
             options.IncludeIcons = true;
         })
-        .ConfigureContext(ctx =&gt; ctx.OutputPath = "docs/api");
+        .ConfigureContext(ctx => ctx.OutputPath = "docs/api");
 });
 ```
 
@@ -472,11 +472,11 @@ The builder for chaining.
 #### Examples
 
 ```csharp
-services.AddDotNetDocsPipeline(pipeline =&gt;
+services.AddDotNetDocsPipeline(pipeline =>
 {
     pipeline
-        .UseMintlifyRenderer&lt;CustomMintlifyRenderer&gt;()
-        .ConfigureContext(ctx =&gt; ctx.OutputPath = "docs");
+        .UseMintlifyRenderer<CustomMintlifyRenderer>()
+        .ConfigureContext(ctx => ctx.OutputPath = "docs");
 });
 ```
 
@@ -520,14 +520,14 @@ The builder for chaining.
 #### Examples
 
 ```csharp
-services.AddDotNetDocsPipeline(pipeline =&gt;
+services.AddDotNetDocsPipeline(pipeline =>
 {
     pipeline
-        .UseMintlifyRenderer&lt;CustomMintlifyRenderer&gt;(options =&gt;
+        .UseMintlifyRenderer<CustomMintlifyRenderer>(options =>
         {
             options.GenerateDocsJson = true;
         })
-        .ConfigureContext(ctx =&gt; ctx.OutputPath = "docs");
+        .ConfigureContext(ctx => ctx.OutputPath = "docs");
 });
 ```
 

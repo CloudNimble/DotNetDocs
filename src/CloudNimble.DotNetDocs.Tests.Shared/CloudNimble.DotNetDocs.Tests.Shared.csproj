@@ -4,7 +4,12 @@
         <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
         <!-- Test fixture assembly: tests load XML docs from beside the DLL. -->
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591</NoWarn>
     </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Breakdance.Assemblies" Version="10.*" />
+    </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\CloudNimble.DotNetDocs.Core\CloudNimble.DotNetDocs.Core.csproj" />

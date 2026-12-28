@@ -1,12 +1,11 @@
 ﻿using System.IO;
-using CloudNimble.Breakdance.Extensions.MSTest2;
+using CloudNimble.Breakdance.Assemblies;
 using CloudNimble.DotNetDocs.Core;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace CloudNimble.DotNetDocs.Tests.Shared
 {
 
-    public class DotNetDocsTestBase : BreakdanceMSTestBase
+    public class DotNetDocsTestBase : BreakdanceTestBase
     {
 
         public const string projectPath = "..//..//..//";
@@ -16,11 +15,6 @@ namespace CloudNimble.DotNetDocs.Tests.Shared
 #elif NET11_0
             public const string framework = "net11.0";
 #endif
-
-        /// <summary>
-        /// 
-        /// </summary>
-        public new required TestContext TestContext { get; set; }
 
         #region Internal Methods
 

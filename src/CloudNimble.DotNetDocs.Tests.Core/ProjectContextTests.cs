@@ -240,13 +240,13 @@ namespace CloudNimble.DotNetDocs.Tests.Core
                 namespace TestNamespace
                 {
                     public class TestClass { }
-                }", cancellationToken: TestContext.CancellationToken);
+                }", cancellationToken: CurrentTestContext.CancellationToken);
             var compilation = CSharpCompilation.Create("Test", new[] { syntaxTree });
             var semanticModel = compilation.GetSemanticModel(syntaxTree);
-            var namespaceDeclaration = syntaxTree.GetRoot(TestContext.CancellationToken).DescendantNodes()
+            var namespaceDeclaration = syntaxTree.GetRoot(CurrentTestContext.CancellationToken).DescendantNodes()
                 .OfType<NamespaceDeclarationSyntax>()
                 .First();
-            var namespaceSymbol = semanticModel.GetDeclaredSymbol(namespaceDeclaration, TestContext.CancellationToken);
+            var namespaceSymbol = semanticModel.GetDeclaredSymbol(namespaceDeclaration, CurrentTestContext.CancellationToken);
 
             // Act
             var result = context.GetSafeNamespaceName(namespaceSymbol!);
@@ -264,13 +264,13 @@ namespace CloudNimble.DotNetDocs.Tests.Core
                 namespace CloudNimble.DotNetDocs.Core
                 {
                     public class TestClass { }
-                }", cancellationToken: TestContext.CancellationToken);
+                }", cancellationToken: CurrentTestContext.CancellationToken);
             var compilation = CSharpCompilation.Create("Test", new[] { syntaxTree });
             var semanticModel = compilation.GetSemanticModel(syntaxTree);
-            var namespaceDeclaration = syntaxTree.GetRoot(TestContext.CancellationToken).DescendantNodes()
+            var namespaceDeclaration = syntaxTree.GetRoot(CurrentTestContext.CancellationToken).DescendantNodes()
                 .OfType<NamespaceDeclarationSyntax>()
                 .First();
-            var namespaceSymbol = semanticModel.GetDeclaredSymbol(namespaceDeclaration, TestContext.CancellationToken);
+            var namespaceSymbol = semanticModel.GetDeclaredSymbol(namespaceDeclaration, CurrentTestContext.CancellationToken);
 
             // Act
             var result = context.GetSafeNamespaceName(namespaceSymbol!);
@@ -475,7 +475,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
                 namespace TestNamespace.SubNamespace
                 {
                     public class TestClass { }
-                }", cancellationToken: TestContext.CancellationToken);
+                }", cancellationToken: CurrentTestContext.CancellationToken);
             var compilation = CSharpCompilation.Create("TestAssembly", new[] { syntaxTree });
             var assemblySymbol = compilation.Assembly;
             var namespaceSymbol = compilation.GlobalNamespace.GetNamespaceMembers()
@@ -523,7 +523,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
                 namespace AnotherNamespace
                 {
                     public class AnotherClass { }
-                }", cancellationToken: TestContext.CancellationToken);
+                }", cancellationToken: CurrentTestContext.CancellationToken);
             var compilation = CSharpCompilation.Create("TestAssembly", new[] { syntaxTree });
             var assemblySymbol = compilation.Assembly;
             
@@ -573,7 +573,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
             var tempPath = Path.Combine(Path.GetTempPath(), $"EnsureTest_{Guid.NewGuid()}");
             
             var syntaxTree = CSharpSyntaxTree.ParseText(@"
-                public class GlobalClass { }", cancellationToken: TestContext.CancellationToken);
+                public class GlobalClass { }", cancellationToken: CurrentTestContext.CancellationToken);
             var compilation = CSharpCompilation.Create("TestAssembly", new[] { syntaxTree });
             var assemblySymbol = compilation.Assembly;
             
@@ -764,154 +764,143 @@ namespace CloudNimble.DotNetDocs.Tests.Core
         [TestMethod]
         public void GetFullConceptualPath_WithDefaultRelativePath_CombinesWithDocumentationRootPath()
         {
-            // Arrange
             var context = new ProjectContext
             {
                 DocumentationRootPath = "C:\\Docs",
                 ConceptualPath = "conceptual"
             };
 
-            // Act
             var result = context.GetFullConceptualPath();
 
-            // Assert
-            result.Should().Be("C:\\Docs\\conceptual");
+            result.Should().Be(Path.Combine("C:\\Docs", "conceptual"));
         }
 
         [TestMethod]
         public void GetFullConceptualPath_WithAbsolutePath_ReturnsAbsolutePath()
         {
-            // Arrange
+            var absolute = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "OtherLocation", "conceptual"));
             var context = new ProjectContext
             {
-                DocumentationRootPath = "C:\\Docs",
-                ConceptualPath = "C:\\OtherLocation\\conceptual"
+                DocumentationRootPath = Path.GetTempPath(),
+                ConceptualPath = absolute
             };
 
-            // Act
             var result = context.GetFullConceptualPath();
 
-            // Assert
-            result.Should().Be("C:\\OtherLocation\\conceptual");
+            result.Should().Be(absolute);
         }
 
         [TestMethod]
         public void GetFullConceptualPath_WithRelativePathAndAbsoluteDocRoot_CombinesCorrectly()
         {
-            // Arrange
+            var documentationRoot = Path.Combine(Path.GetTempPath(), "MyApp", "docs");
             var context = new ProjectContext
             {
-                DocumentationRootPath = "D:\\Projects\\MyApp\\docs",
+                DocumentationRootPath = documentationRoot,
                 ConceptualPath = "conceptual"
             };
 
-            // Act
             var result = context.GetFullConceptualPath();
 
-            // Assert
-            result.Should().Be("D:\\Projects\\MyApp\\docs\\conceptual");
+            result.Should().Be(Path.Combine(documentationRoot, "conceptual"));
         }
 
         [TestMethod]
         public void GetFullConceptualPath_WithRelativeSubfolder_CombinesCorrectly()
         {
-            // Arrange
             var context = new ProjectContext
             {
                 DocumentationRootPath = "C:\\Docs",
-                ConceptualPath = "content\\conceptual"
+                ConceptualPath = Path.Combine("content", "conceptual")
             };
 
-            // Act
             var result = context.GetFullConceptualPath();
 
-            // Assert
-            result.Should().Be("C:\\Docs\\content\\conceptual");
+            result.Should().Be(Path.Combine("C:\\Docs", "content", "conceptual"));
         }
 
         [TestMethod]
         public void GetFullConceptualPath_WithWindowsAbsolutePath_ReturnsAsIs()
         {
-            // Arrange
+            if (!OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
             var context = new ProjectContext
             {
                 DocumentationRootPath = "docs",
                 ConceptualPath = "C:\\Temp\\abc123\\conceptual"
             };
 
-            // Act
             var result = context.GetFullConceptualPath();
 
-            // Assert
             result.Should().Be("C:\\Temp\\abc123\\conceptual");
         }
 
         [TestMethod]
         public void GetFullConceptualPath_WithUnixAbsolutePath_ReturnsAsIs()
         {
-            // Arrange
             var context = new ProjectContext
             {
                 DocumentationRootPath = "docs",
                 ConceptualPath = "/tmp/abc123/conceptual"
             };
 
-            // Act
             var result = context.GetFullConceptualPath();
 
-            // Assert
             result.Should().Be("/tmp/abc123/conceptual");
         }
 
         [TestMethod]
         public void GetFullConceptualPath_WithUNCPath_ReturnsAsIs()
         {
-            // Arrange
+            if (!OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
             var context = new ProjectContext
             {
                 DocumentationRootPath = "docs",
                 ConceptualPath = "\\\\server\\share\\conceptual"
             };
 
-            // Act
             var result = context.GetFullConceptualPath();
 
-            // Assert
             result.Should().Be("\\\\server\\share\\conceptual");
         }
 
         [TestMethod]
         public void GetFullConceptualPath_WithDefaultValues_UsesDefaults()
         {
-            // Arrange
-            var context = new ProjectContext(); // DocumentationRootPath = "docs", ConceptualPath = "conceptual"
+            var context = new ProjectContext();
 
-            // Act
             var result = context.GetFullConceptualPath();
 
-            // Assert
             result.Should().Be(Path.Combine("docs", "conceptual"));
         }
 
         [TestMethod]
         public void GetFullConceptualPath_AfterModifyingConceptualPath_ReturnsUpdatedValue()
         {
-            // Arrange
+            var documentationRoot = Path.Combine("C:\\Temp", "output");
             var context = new ProjectContext
             {
-                DocumentationRootPath = "C:\\Temp\\output"
+                DocumentationRootPath = documentationRoot
             };
 
             context.ConceptualPath = "original";
             var firstResult = context.GetFullConceptualPath();
 
-            // Act
-            context.ConceptualPath = "C:\\Temp\\conceptual";
+            var absolute = OperatingSystem.IsWindows()
+                ? "C:\\Temp\\conceptual"
+                : "/tmp/conceptual";
+            context.ConceptualPath = absolute;
             var secondResult = context.GetFullConceptualPath();
 
-            // Assert
-            firstResult.Should().Be("C:\\Temp\\output\\original");
-            secondResult.Should().Be("C:\\Temp\\conceptual");
+            firstResult.Should().Be(Path.Combine(documentationRoot, "original"));
+            secondResult.Should().Be(absolute);
         }
 
         #endregion

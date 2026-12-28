@@ -130,23 +130,76 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
         [TestMethod]
         [DataRow(null)]
         [DataRow("*Undefined*")]
-        public void DiscoverDocumentedProjects_WithoutSolutionDir_SearchesParentOfProjectDirectory(string? solutionDir)
+        public void DiscoverDocumentedProjects_WithoutSolutionPath_PassesProjectDirectory(string? solutionPath)
         {
-            var globalProperties = solutionDir is null ? null : new Dictionary<string, string> { ["SolutionDir"] = solutionDir };
+            var globalProperties = solutionPath is null ? null : new Dictionary<string, string> { ["SolutionPath"] = solutionPath };
             var project = LoadDocsProject(string.Empty, globalProperties);
+            var task = GetDiscoverDocumentedProjectsTask(project);
 
-            NormalizePath(project.ExpandString(GetDiscoverDocumentedProjectsTask(project).Parameters[nameof(DiscoverDocumentedProjectsTask.SolutionDir)]))
-                .Should().Be(NormalizePath(Path.Combine(_testProjectPath, "..")), "without a solution, the folder above the .docsproj is the best guess");
+            task.Condition.Should().Contain("ProjectReference", "explicit ProjectReferences skip solution discovery");
+            NormalizePath(project.ExpandString(task.Parameters[nameof(DiscoverDocumentedProjectsTask.ProjectDirectory)]))
+                .Should().Be(NormalizePath(_testProjectPath), "the task looks next to the .docsproj for a solution file, not every csproj under the parent folder");
         }
 
         [TestMethod]
-        public void DiscoverDocumentedProjects_WithSolutionDir_SearchesSolutionDir()
+        public void DiscoverDocumentedProjects_WithSolutionPath_PassesSolutionPath()
         {
-            var solutionDir = Path.Combine(Path.GetTempPath(), $"SdkTargetsTest_{Guid.NewGuid()}_solution") + Path.DirectorySeparatorChar;
-            var project = LoadDocsProject(string.Empty, new Dictionary<string, string> { ["SolutionDir"] = solutionDir });
+            var solutionPath = Path.Combine(Path.GetTempPath(), $"SdkTargetsTest_{Guid.NewGuid()}.slnx");
+            var project = LoadDocsProject(string.Empty, new Dictionary<string, string> { ["SolutionPath"] = solutionPath });
 
-            NormalizePath(project.ExpandString(GetDiscoverDocumentedProjectsTask(project).Parameters[nameof(DiscoverDocumentedProjectsTask.SolutionDir)]))
-                .Should().Be(NormalizePath(solutionDir), "a solution build knows where the solution is, so discovery should search there");
+            NormalizePath(project.ExpandString(GetDiscoverDocumentedProjectsTask(project).Parameters[nameof(DiscoverDocumentedProjectsTask.SolutionPath)]))
+                .Should().Be(NormalizePath(solutionPath), "a solution build already knows the solution file");
+        }
+
+        [TestMethod]
+        public void DiscoverDocumentedProjects_WithProjectReferences_DoesNotRunDiscoveryTask()
+        {
+            var project = LoadDocsProject(string.Empty, itemXml: """
+                <ItemGroup>
+                    <ProjectReference Include="..\Lib\Lib.csproj" />
+                </ItemGroup>
+                """);
+            var task = GetDiscoverDocumentedProjectsTask(project);
+
+            project.ExpandString(task.Condition).Replace(" ", string.Empty)
+                .Should().Contain("==''", "author-specified ProjectReferences are the documented set");
+            project.GetItems("ProjectReference").Should().ContainSingle()
+                .Which.EvaluatedInclude.Should().Be(Path.Combine("..", "Lib", "Lib.csproj"));
+        }
+
+        [TestMethod]
+        public void Build_DependsOnResolveReferences()
+        {
+            var project = LoadDocsProject(string.Empty);
+
+            project.Targets["Build"].DependsOnTargets
+                .Should().Contain("ResolveReferences", "explicit ProjectReferences must build (and build their own references) before documentation generation");
+        }
+
+        [TestMethod]
+        public void SdkProps_ProjectReference_SetsOutputItemTypeToDocumentedProjectOutputs()
+        {
+            var project = LoadDocsProject(string.Empty, itemXml: """
+                <ItemGroup>
+                    <ProjectReference Include="..\Lib\Lib.csproj" />
+                </ItemGroup>
+                """);
+
+            project.GetItems("ProjectReference").Should().ContainSingle()
+                .Which.GetMetadataValue("OutputItemType")
+                .Should().Be("DocumentedProjectOutputs", "ResolveProjectReferences captures TargetOutputs even when NoTargets sets ReferenceOutputAssembly=false");
+        }
+
+        [TestMethod]
+        public void GenerateDocumentation_RecordsGeneratedFilesAsFileWrites()
+        {
+            var project = LoadDocsProject(string.Empty);
+
+            project.Targets["GenerateDocumentation"].Children
+                .OfType<ProjectItemGroupTaskInstance>()
+                .SelectMany(group => group.Items)
+                .Should().Contain(item => item.ItemType == "FileWrites" && item.Include.Contains("GeneratedDocumentationFiles"),
+                    "dotnet clean should remove generated documentation");
         }
 
         [TestMethod]
@@ -178,6 +231,104 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
             project.GetItems("None")
                 .Select(item => Path.GetFullPath(Path.Combine(_testProjectPath, item.EvaluatedInclude)))
                 .Should().Contain(Path.GetFullPath(conceptualFile), "files in a custom ConceptualPath should appear in the project");
+        }
+
+        [TestMethod]
+        public void SdkProps_RedirectsIntermediateOutput_ToPerUserCacheNotSharedTemp()
+        {
+            var project = LoadDocsProject(string.Empty);
+            var intermediate = project.GetPropertyValue("BaseIntermediateOutputPath");
+            var output = project.GetPropertyValue("BaseOutputPath");
+
+            NormalizePath(intermediate).Should().Be(GetExpectedUserCachePath("Documentation", "Test", "obj"),
+                "obj must live in a directory the current user already owns, not under shared temp");
+            NormalizePath(output).Should().Be(GetExpectedUserCachePath("Documentation", "Test", "bin"),
+                "bin must live next to obj in the per-user cache");
+            if (OperatingSystem.IsWindows())
+            {
+                NormalizePath(intermediate).Should().StartWith(NormalizePath(Path.GetTempPath()),
+                    "Windows GetTempPath is already per-user (%LOCALAPPDATA%\\Temp)");
+            }
+            else
+            {
+                NormalizePath(intermediate).Should().NotStartWith(NormalizePath(Path.GetTempPath()),
+                    "Unix GetTempPath follows TMPDIR, which can be a shared scratch volume");
+            }
+        }
+
+        [TestMethod]
+        public void SdkProps_WhenOSIsUnix_DoesNotUseGetTempPath()
+        {
+            var project = LoadDocsProject(string.Empty, new Dictionary<string, string> { ["OS"] = "Unix" });
+            var intermediate = NormalizePath(project.GetPropertyValue("BaseIntermediateOutputPath"));
+            var xdgCacheHome = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
+            var unixCacheRoot = !string.IsNullOrWhiteSpace(xdgCacheHome)
+                ? xdgCacheHome
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache");
+
+            intermediate.Should().Be(NormalizePath(Path.Combine(unixCacheRoot, "DotNetDocs", "Documentation", "Test", "obj")),
+                "$(OS) == Unix must use XDG_CACHE_HOME or ~/.cache even when GetTempPath is a private directory");
+            intermediate.Should().NotStartWith(NormalizePath(Path.GetTempPath()),
+                "Unix must not take GetTempPath; TMPDIR can be a world-writable volume that is not /tmp");
+        }
+
+        [TestMethod]
+        public void SdkProps_MSBuildProjectExtensionsPath_MatchesIntermediateOutputWithTrailingSlash()
+        {
+            var project = LoadDocsProject(string.Empty);
+            var extensions = project.GetPropertyValue("MSBuildProjectExtensionsPath");
+
+            NormalizePath(extensions).Should().Be(GetExpectedUserCachePath("Documentation", "Test", "obj"),
+                "NuGet writes $(MSBuildProjectFile).*.props here and Microsoft.Common.props wildcard-imports them");
+            extensions.Should().EndWith(Path.DirectorySeparatorChar.ToString(),
+                "Microsoft.Common.props concatenates MSBuildProjectExtensionsPath and the project file name");
+        }
+
+        [TestMethod]
+        public void SdkProps_WithSolutionName_UsesSolutionNameInCachePath()
+        {
+            var project = LoadDocsProject(string.Empty, new Dictionary<string, string> { ["SolutionName"] = "Bar" });
+
+            NormalizePath(project.GetPropertyValue("BaseIntermediateOutputPath"))
+                .Should().Be(GetExpectedUserCachePath("Bar", "Test", "obj"));
+        }
+
+        [TestMethod]
+        public void SdkProps_WithDotNetDocsCacheRoot_UsesOverride()
+        {
+            var cacheRoot = Path.Combine(_testProjectPath, "cache-root");
+            var project = LoadDocsProject(string.Empty, new Dictionary<string, string> { ["DotNetDocsCacheRoot"] = cacheRoot });
+
+            NormalizePath(project.GetPropertyValue("BaseIntermediateOutputPath"))
+                .Should().Be(NormalizePath(Path.Combine(cacheRoot, "DotNetDocs", "Documentation", "Test", "obj")));
+        }
+
+        [TestMethod]
+        public void SdkProps_WithCI_DoesNotRedirectOutputPaths()
+        {
+            var project = LoadDocsProject(string.Empty, new Dictionary<string, string> { ["CI"] = "true" });
+
+            project.GetPropertyValue("BaseIntermediateOutputPath").Should().BeEmpty(
+                "CI leaves obj next to the project so vulnerability scanners can find restore assets");
+            project.GetPropertyValue("BaseOutputPath").Should().BeEmpty();
+        }
+
+        [TestMethod]
+        public void SdkProps_RunnerCIEnvironment_DoesNotSkipRedirect()
+        {
+            var previous = Environment.GetEnvironmentVariable("CI");
+            Environment.SetEnvironmentVariable("CI", "true");
+            try
+            {
+                var project = LoadDocsProject(string.Empty);
+
+                project.GetPropertyValue("BaseIntermediateOutputPath").Should().NotBeNullOrWhiteSpace(
+                    "GitHub Actions sets CI=true in the environment; evaluation tests must not inherit it or the cache redirect never runs");
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("CI", previous);
+            }
         }
 
         #endregion
@@ -220,6 +371,38 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
                 .GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
                 .Where(property => property.CanWrite && property.GetCustomAttribute<OutputAttribute>() is null)
                 .Select(property => property.Name);
+        }
+
+        /// <summary>
+        /// Gets the reclaimable per-user cache root the SDK should use for redirected <c>bin</c>/<c>obj</c>.
+        /// </summary>
+        /// <returns>
+        /// <see cref="Path.GetTempPath"/> on Windows; otherwise <c>XDG_CACHE_HOME</c> or <c>~/.cache</c>.
+        /// Matches <c>$(OS) == Windows_NT</c> in <c>Sdk.props</c>, not a <c>/tmp</c> path prefix.
+        /// </returns>
+        private static string GetExpectedUserCacheRoot()
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return Path.GetTempPath();
+            }
+
+            var xdgCacheHome = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
+            return !string.IsNullOrWhiteSpace(xdgCacheHome)
+                ? xdgCacheHome
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache");
+        }
+
+        /// <summary>
+        /// Gets the per-user cache path the SDK should use for redirected <c>bin</c>/<c>obj</c>.
+        /// </summary>
+        /// <param name="solutionName">The solution name segment.</param>
+        /// <param name="projectName">The project name segment.</param>
+        /// <param name="leaf">The <c>obj</c> or <c>bin</c> leaf folder.</param>
+        /// <returns>The full path without a trailing separator.</returns>
+        private static string GetExpectedUserCachePath(string solutionName, string projectName, string leaf)
+        {
+            return NormalizePath(Path.Combine(GetExpectedUserCacheRoot(), "DotNetDocs", solutionName, projectName, leaf));
         }
 
         /// <summary>
@@ -268,9 +451,10 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
         /// Writes and evaluates a <c>.docsproj</c> that imports the SDK files from this repository.
         /// </summary>
         /// <param name="propertyXml">Property elements to set in the project body, between the SDK imports.</param>
-        /// <param name="globalProperties">Global properties to evaluate with, such as the <c>SolutionDir</c> a solution build sets.</param>
+        /// <param name="globalProperties">Global properties to evaluate with, such as the <c>SolutionPath</c> a solution build sets.</param>
+        /// <param name="itemXml">Optional item groups between the SDK imports, such as explicit <c>ProjectReference</c>s.</param>
         /// <returns>The evaluated project instance.</returns>
-        private ProjectInstance LoadDocsProject(string propertyXml, IDictionary<string, string>? globalProperties = null)
+        private ProjectInstance LoadDocsProject(string propertyXml, IDictionary<string, string>? globalProperties = null, string itemXml = "")
         {
             var sdkPath = StageSdk();
 
@@ -281,11 +465,22 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
                     <PropertyGroup>
                         {propertyXml}
                     </PropertyGroup>
+                    {itemXml}
                     <Import Project="{Path.Combine(sdkPath, "Sdk.targets")}" />
                 </Project>
                 """);
 
-            return new Project(projectFile, globalProperties, null, _projectCollection).CreateProjectInstance();
+            // MSBuild copies environment variables into the property bag. GitHub Actions sets CI=true, which would
+            // skip the cache redirect unless a test opts in with an explicit CI global property.
+            var properties = globalProperties is null
+                ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>(globalProperties, StringComparer.OrdinalIgnoreCase);
+            if (!properties.ContainsKey("CI"))
+            {
+                properties["CI"] = string.Empty;
+            }
+
+            return new Project(projectFile, properties, null, _projectCollection).CreateProjectInstance();
         }
 
         #endregion
