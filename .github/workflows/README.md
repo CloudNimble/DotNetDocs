@@ -12,7 +12,7 @@ Handles building, testing, and deploying packages to NuGet using .NET 11 RC3.
 - Push to `main` or `dev` branches
 - Pull requests to `main` or `dev` (build only, no deployment)
 
-**Platform:** `windows-latest` (net11.0, packs), `ubuntu-latest` (net10.0), `macos-15-intel` (net11.0). Deploy and GitHub releases stay on Windows.
+**Platform:** `windows-latest` (net11.0, packs), `ubuntu-latest` (net10.0), `macos-latest` (net11.0). Deploy and GitHub releases stay on Windows.
 
 **Versioning:**
 - DotNetDocs and Mintlify.Core version independently (`DotNetDocsPackageVersion` / `MintlifyPackageVersion`).
@@ -34,7 +34,7 @@ Validates pull requests with comprehensive testing.
 **Triggers:**
 - Pull requests to `main` or `dev` branches
 
-**Platform:** `windows-latest` (net11.0, packs), `ubuntu-latest` (net10.0), `macos-15-intel` (net11.0)
+**Platform:** `windows-latest` (net11.0, packs), `ubuntu-latest` (net10.0), `macos-latest` (net11.0)
 
 **Testing:**
 - .NET: 10.0.x and 11.0.x
