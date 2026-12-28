@@ -2,13 +2,13 @@
 
     <PropertyGroup>
         <IsBenchmarkProject Condition="$(MSBuildProjectName.ToLower().EndsWith('.benchmarks'))">true</IsBenchmarkProject>
-        <IsTestAssetProject Condition="$(MSBuildProjectName.ToLower().EndsWith('.tests.shared'))">true</IsTestAssetProject>
-        <IsTestProject Condition="$(MSBuildProjectName.ToLower().Contains('.tests.')) And '$(IsTestAssetProject)' != 'true'">true</IsTestProject>
+        <IsTestSupportProject Condition="$(MSBuildProjectName.ToLower().EndsWith('.tests.shared'))">true</IsTestSupportProject>
+        <IsTestProject Condition="$(MSBuildProjectName.ToLower().Contains('.tests.')) And '$(IsTestSupportProject)' != 'true'">true</IsTestProject>
         <IsSampleProject Condition="$(MSBuildProjectName.ToLower().Contains('.samples.'))">true</IsSampleProject>
         <IsTemplateProject Condition="$(MSBuildProjectName.ToLower().Contains('.templates.'))">true</IsTemplateProject>
         <IsTemplatePackageProject Condition="$(MSBuildProjectName.ToLower().Contains('.templates.package'))">true</IsTemplatePackageProject>
         <IsNetCore Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(TargetFramework)', '^net[1-9][0-9]\.'))">true</IsNetCore>
-        <IsPrimaryProject Condition=" ('$(IsBenchmarkProject)' != 'true' And '$(IsTestProject)' != 'true' And '$(IsTestAssetProject)' != 'true' And '$(IsSampleProject)' != 'true') or '$(IsTemplatePackageProject)' == 'true' ">true</IsPrimaryProject>
+        <IsPrimaryProject Condition=" ('$(IsBenchmarkProject)' != 'true' And '$(IsTestProject)' != 'true' And '$(IsTestSupportProject)' != 'true' And '$(IsSampleProject)' != 'true') or '$(IsTemplatePackageProject)' == 'true' ">true</IsPrimaryProject>
         <IncludeReadmeFile Condition="Exists('$(MSBuildProjectDirectory)\readme.md')">true</IncludeReadmeFile>
 
         <IncludeSource>false</IncludeSource>
@@ -121,6 +121,11 @@
         <TestingPlatformCommandLineArguments>$(TestingPlatformCommandLineArguments) --coverage --coverage-output-format cobertura --coverage-output "$(MSBuildProjectName).$(TargetFramework).cobertura.xml" --coverage-settings "$(MSBuildThisFileDirectory)coverage.config"</TestingPlatformCommandLineArguments>
 
         <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" $(IsTestSupportProject) == 'true' ">
+        <IsPackable>false</IsPackable>
+        <IsTestProject>false</IsTestProject>
     </PropertyGroup>
 
     <PropertyGroup Condition=" $(IsSampleProject) == 'true' ">
