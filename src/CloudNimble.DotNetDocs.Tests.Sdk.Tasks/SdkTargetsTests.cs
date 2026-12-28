@@ -313,6 +313,24 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
             project.GetPropertyValue("BaseOutputPath").Should().BeEmpty();
         }
 
+        [TestMethod]
+        public void SdkProps_RunnerCIEnvironment_DoesNotSkipRedirect()
+        {
+            var previous = Environment.GetEnvironmentVariable("CI");
+            Environment.SetEnvironmentVariable("CI", "true");
+            try
+            {
+                var project = LoadDocsProject(string.Empty);
+
+                project.GetPropertyValue("BaseIntermediateOutputPath").Should().NotBeNullOrWhiteSpace(
+                    "GitHub Actions sets CI=true in the environment; evaluation tests must not inherit it or the cache redirect never runs");
+            }
+            finally
+            {
+                Environment.SetEnvironmentVariable("CI", previous);
+            }
+        }
+
         #endregion
 
         #region Private Methods
@@ -452,7 +470,17 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
                 </Project>
                 """);
 
-            return new Project(projectFile, globalProperties, null, _projectCollection).CreateProjectInstance();
+            // MSBuild copies environment variables into the property bag. GitHub Actions sets CI=true, which would
+            // skip the cache redirect unless a test opts in with an explicit CI global property.
+            var properties = globalProperties is null
+                ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>(globalProperties, StringComparer.OrdinalIgnoreCase);
+            if (!properties.ContainsKey("CI"))
+            {
+                properties["CI"] = string.Empty;
+            }
+
+            return new Project(projectFile, properties, null, _projectCollection).CreateProjectInstance();
         }
 
         #endregion
