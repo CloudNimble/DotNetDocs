@@ -31,7 +31,7 @@ jobs:
             frameworks: net11.0
           - os: ubuntu-latest
             frameworks: net10.0
-          - os: macos-latest
+          - os: macos-15-intel
             frameworks: net11.0
 
     steps:
