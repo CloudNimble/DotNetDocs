@@ -1186,13 +1186,15 @@ CloudNimble.DotNetDocs.Tests.Shared.BasicScenarios.DerivedClass";
             var lowerPath = _testAssemblyPath!.ToLowerInvariant();
             var upperPath = _testAssemblyPath!.ToUpperInvariant();
 
-            if (lowerPath != upperPath)
+            if (lowerPath == upperPath || !File.Exists(lowerPath) || !File.Exists(upperPath))
             {
-                var first = manager.GetOrCreateAssemblyManager(lowerPath, _testXmlPath!);
-                var second = manager.GetOrCreateAssemblyManager(upperPath, _testXmlPath!);
-
-                first.Should().NotBeSameAs(second, "cache should be case-sensitive on file paths");
+                return;
             }
+
+            var first = manager.GetOrCreateAssemblyManager(lowerPath, _testXmlPath!);
+            var second = manager.GetOrCreateAssemblyManager(upperPath, _testXmlPath!);
+
+            first.Should().NotBeSameAs(second, "cache should be case-sensitive on file paths");
         }
 
         #endregion

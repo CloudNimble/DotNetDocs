@@ -340,12 +340,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core
 
             var baseline = await File.ReadAllTextAsync(baselinePath, CurrentTestContext.CancellationToken);
 
-            // Normalize line endings for cross-platform compatibility
-            var normalizedJson = json.ReplaceLineEndings(Environment.NewLine);
-            var normalizedBaseline = baseline.ReplaceLineEndings(Environment.NewLine);
-
-            normalizedJson.Should().Be(normalizedBaseline,
-                "Assembly documentation has changed. If this is intentional, regenerate baselines using 'dotnet breakdance generate'");
+            BaselineAssert.JsonMatches(json, baseline);
         }
 
         /// <summary>

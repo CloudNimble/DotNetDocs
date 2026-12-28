@@ -108,12 +108,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             var baseline = await File.ReadAllTextAsync(baselinePath, CurrentTestContext.CancellationToken);
             var actual = await File.ReadAllTextAsync(actualPath, CurrentTestContext.CancellationToken);
 
-            // Normalize line endings for cross-platform compatibility
-            var normalizedActual = actual.ReplaceLineEndings(Environment.NewLine);
-            var normalizedBaseline = baseline.ReplaceLineEndings(Environment.NewLine);
-
-            normalizedActual.Should().Be(normalizedBaseline,
-                "JSON output has changed. If this is intentional, regenerate baselines using 'dotnet breakdance generate'");
+            BaselineAssert.JsonMatches(actual, baseline);
         }
 
         [TestMethod]

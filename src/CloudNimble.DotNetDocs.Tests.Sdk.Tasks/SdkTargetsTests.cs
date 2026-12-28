@@ -164,7 +164,7 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
             project.ExpandString(task.Condition).Replace(" ", string.Empty)
                 .Should().Contain("==''", "author-specified ProjectReferences are the documented set");
             project.GetItems("ProjectReference").Should().ContainSingle()
-                .Which.EvaluatedInclude.Should().Be(@"..\Lib\Lib.csproj");
+                .Which.EvaluatedInclude.Should().Be(Path.Combine("..", "Lib", "Lib.csproj"));
         }
 
         [TestMethod]
