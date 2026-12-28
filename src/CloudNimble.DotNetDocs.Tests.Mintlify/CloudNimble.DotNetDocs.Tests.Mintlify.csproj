@@ -7,13 +7,13 @@
 
     <ItemGroup>
         <ProjectReference Include="..\CloudNimble.DotNetDocs.Core\CloudNimble.DotNetDocs.Core.csproj" />
-        <ProjectReference Include="..\CloudNimble.DotNetDocs.Mintlify\CloudNimble.DotNetDocs.Mintlify.csproj" />
+        <ProjectReference Include="..\CloudNimble.DotNetDocs.Mintlify\CloudNimble.DotNetDocs.Mintlify.csproj" BreakdancePublicApi="Assembly" />
         <ProjectReference Include="..\CloudNimble.DotNetDocs.Tests.Shared\CloudNimble.DotNetDocs.Tests.Shared.csproj" />
     </ItemGroup>
 
     <ItemGroup>
         <Compile Include="..\CloudNimble.DotNetDocs.Tests.Core\Helpers\BaselineAssert.cs" Link="Helpers\BaselineAssert.cs" />
-        <Compile Include="..\CloudNimble.DotNetDocs.Tests.Core\Helpers\BaselinePermutations.cs" Link="Helpers\BaselinePermutations.cs" />
+        <Compile Include="..\CloudNimble.DotNetDocs.Tests.Core\Helpers\BaselineHelper.cs" Link="Helpers\BaselineHelper.cs" />
         <Compile Include="..\CloudNimble.DotNetDocs.Tests.Core\Helpers\ConceptualRoundTrip.cs" Link="Helpers\ConceptualRoundTrip.cs" />
         <Compile Include="..\CloudNimble.DotNetDocs.Tests.Core\Helpers\IndentationSamples.cs" Link="Helpers\IndentationSamples.cs" />
         <Compile Include="..\CloudNimble.DotNetDocs.Tests.Core\Helpers\RenderedOutputInspector.cs" Link="Helpers\RenderedOutputInspector.cs" />

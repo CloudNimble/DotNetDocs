@@ -68,12 +68,12 @@
         <!--
             Redirect bin/obj out of the documentation tree into a reclaimable per-user cache.
             Skip the redirect in CI so vulnerability scanners can find restore assets next to the project.
+            Windows: GetTempPath() is %LOCALAPPDATA%\Temp, already per-user.
+            Unix: never GetTempPath(); TMPDIR can be a world-writable scratch volume. Use XDG_CACHE_HOME or ~/.cache.
+            $(OS) is MSBuild's reserved host property (Windows_NT or Unix), not a path prefix.
         -->
         <_DotNetDocsCacheRoot Condition="'$(DotNetDocsCacheRoot)' != ''">$(DotNetDocsCacheRoot)</_DotNetDocsCacheRoot>
-        <_DotNetDocsSystemTemp Condition="'$(_DotNetDocsSystemTemp)' == ''">$([System.IO.Path]::GetTempPath())</_DotNetDocsSystemTemp>
-        <_DotNetDocsSharedTemp Condition="$([System.String]::Copy('$(_DotNetDocsSystemTemp)').StartsWith('/tmp'))">true</_DotNetDocsSharedTemp>
-        <_DotNetDocsSharedTemp Condition="$([System.String]::Copy('$(_DotNetDocsSystemTemp)').StartsWith('/var/tmp'))">true</_DotNetDocsSharedTemp>
-        <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == '' AND '$(_DotNetDocsSharedTemp)' != 'true'">$(_DotNetDocsSystemTemp)</_DotNetDocsCacheRoot>
+        <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == '' AND '$(OS)' == 'Windows_NT'">$([System.IO.Path]::GetTempPath())</_DotNetDocsCacheRoot>
         <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == '' AND '$(XDG_CACHE_HOME)' != ''">$(XDG_CACHE_HOME)</_DotNetDocsCacheRoot>
         <_DotNetDocsCacheRoot Condition="'$(_DotNetDocsCacheRoot)' == ''">$([System.IO.Path]::Combine($([System.Environment]::GetFolderPath(SpecialFolder.UserProfile)), '.cache'))</_DotNetDocsCacheRoot>
 
@@ -87,6 +87,17 @@
     <!-- Import the bundled NoTargets SDK for no-compile behavior -->
     <!-- Using direct import to avoid SDK resolution issues -->
     <Import Project="$(MSBuildThisFileDirectory)NoTargets\Sdk.props" />
+
+    <!--
+        NoTargets sets ReferenceOutputAssembly=false so the docs project does not compile against library outputs.
+        OutputItemType still captures those TargetOutputs from ResolveProjectReferences (dotnet/msbuild Common.targets).
+        After NoTargets so the metadata merges rather than being overwritten.
+    -->
+    <ItemDefinitionGroup>
+        <ProjectReference>
+            <OutputItemType>DocumentedProjectOutputs</OutputItemType>
+        </ProjectReference>
+    </ItemDefinitionGroup>
     
     <!-- Advanced Feature 2: Auto-Include Patterns by Documentation Type -->
     <!-- Common files for all documentation types -->

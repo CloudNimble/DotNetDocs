@@ -23,7 +23,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public class MarkdownRendererTests : DotNetDocsTestBase
+    public partial class MarkdownRendererTests : DotNetDocsTestBase
     {
 
         #region Fields
@@ -92,12 +92,12 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         {
             var assemblyPath = typeof(SimpleClass).Assembly.Location;
             var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
-            GetService<ProjectContext>().IncludedMembers = BaselinePermutations.GetIncludedMembers(includeInternals);
+            GetService<ProjectContext>().IncludedMembers = BaselineHelper.Members(includeInternals);
             var documentationManager = GetService<DocumentationManager>();
 
             await documentationManager.ProcessAsync(assemblyPath, xmlPath);
 
-            var baselinePath = Path.Combine(projectPath, "Baselines", framework, "MarkdownRenderer", BaselinePermutations.GetName("FileMode", includeInternals), "index.md");
+            var baselinePath = BaselineHelper.File("MarkdownRenderer", NamespaceMode.File, includeInternals, "index.md");
             File.Exists(baselinePath).Should().BeTrue($"the baseline should exist at {baselinePath}; run 'dotnet breakdance generate' to create it");
 
             var baseline = await File.ReadAllTextAsync(baselinePath, CurrentTestContext.CancellationToken);
@@ -542,7 +542,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             context.FileNamingOptions = new FileNamingOptions(NamespaceMode.Folder);
             context.DocumentationRootPath = testOutputPath;
             context.ApiReferencePath = string.Empty;
-            context.IncludedMembers = BaselinePermutations.GetIncludedMembers(includeInternals);
+            context.IncludedMembers = BaselineHelper.Members(includeInternals);
 
             var renderer = GetMarkdownRenderer();
 
@@ -582,7 +582,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
                 File.Exists(Path.Combine(basicScenariosDir, "SimpleClass.md")).Should().BeTrue();
 
                 // Compare every rendered file with the FolderMode baselines, reporting all differences at once
-                BaselineAssert.DirectoryMatches(Path.Combine(projectPath, "Baselines", framework, "MarkdownRenderer", BaselinePermutations.GetName("FolderMode", includeInternals)), testOutputPath);
+                BaselineAssert.DirectoryMatches("MarkdownRenderer", NamespaceMode.Folder, includeInternals, testOutputPath);
             }
             finally
             {
@@ -1085,31 +1085,21 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         #region Baseline Generation
 
         /// <summary>
-        /// Generates baseline files for the MarkdownRenderer in FileMode and FolderMode, each for public members and for public
-        /// and internal members.
-        /// This method is marked with [BreakdanceManifestGenerator] and is called by the Breakdance tool
-        /// to generate baseline files for comparison in unit tests.
+        /// Writes the MarkdownRenderer FileMode and FolderMode baselines for the current target framework.
         /// </summary>
-        /// <param name="projectPath">The root path of the test project where baselines will be stored.</param>
+        /// <param name="projectPath">The test project folder, supplied by Breakdance.</param>
+        /// <param name="tfm">The target framework being generated, supplied by Breakdance.</param>
         /// <remarks>
-        /// This method uses Dependency Injection to get the ProjectContext and MarkdownRenderer instances.
-        /// It modifies the context properties to configure the output location, file naming options, and documented members,
-        /// then uses the renderer from DI (which ensures all dependencies are properly injected).
-        ///
-        /// The baseline generation intentionally does NOT use DocumentationManager.ProcessAsync because
-        /// these are unit test baselines for the renderer itself, not integration test baselines.
-        /// The renderer should be tested in isolation without transformers applied.
+        /// The renderer is tested in isolation without transformers.
         /// </remarks>
-        //[TestMethod]
-        //[DataRow(projectPath)]
-        [BreakdanceBaseline]
-        public async Task GenerateMarkdownBaselines(string projectPath)
+        [BreakdanceBaseline(PerTfm = true)]
+        public async Task GenerateMarkdownBaselines(string projectPath, string tfm)
         {
             foreach (var namespaceMode in new[] { NamespaceMode.File, NamespaceMode.Folder })
             {
                 foreach (var includeInternals in new[] { false, true })
                 {
-                    await GenerateBaselinesAsync(projectPath, namespaceMode, includeInternals);
+                    await GenerateBaselinesAsync(projectPath, tfm, namespaceMode, includeInternals);
                 }
             }
         }
@@ -1117,7 +1107,8 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         /// <summary>
         /// Generates the MarkdownRenderer baseline files for one permutation.
         /// </summary>
-        /// <param name="projectPath">The root path of the test project where baselines will be stored.</param>
+        /// <param name="projectPath">The test project folder, supplied by Breakdance.</param>
+        /// <param name="tfm">The target framework being generated, supplied by Breakdance.</param>
         /// <param name="namespaceMode">Whether namespaces render as files or folders.</param>
         /// <param name="includeInternals">Whether internal members are documented along with public ones.</param>
         /// <remarks>
@@ -1128,9 +1119,9 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         /// 4. Uses AssemblyManager directly (not DocumentationManager) to generate documentation
         ///    without transformers, as these are unit test baselines for the renderer alone
         /// </remarks>
-        private async Task GenerateBaselinesAsync(string projectPath, NamespaceMode namespaceMode, bool includeInternals)
+        private async Task GenerateBaselinesAsync(string projectPath, string tfm, NamespaceMode namespaceMode, bool includeInternals)
         {
-            var baselinesDir = Path.Combine(projectPath, "Baselines", framework, "MarkdownRenderer", BaselinePermutations.GetName($"{namespaceMode}Mode", includeInternals));
+            var baselinesDir = BaselineHelper.WriteFolder(projectPath, tfm, "MarkdownRenderer", namespaceMode, includeInternals);
             if (Directory.Exists(baselinesDir))
             {
                 Directory.Delete(baselinesDir, true);
@@ -1144,7 +1135,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
             context.FileNamingOptions = new FileNamingOptions(namespaceMode, '-');
             context.DocumentationRootPath = baselinesDir;
             context.ApiReferencePath = string.Empty;
-            context.IncludedMembers = BaselinePermutations.GetIncludedMembers(includeInternals);
+            context.IncludedMembers = BaselineHelper.Members(includeInternals);
 
             // Get renderer from DI to ensure all dependencies are properly injected
             var renderer = scope.ServiceProvider.GetServices<IDocRenderer>().OfType<MarkdownRenderer>().Single();

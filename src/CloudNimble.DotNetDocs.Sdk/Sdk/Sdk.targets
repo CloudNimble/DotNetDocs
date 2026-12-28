@@ -37,15 +37,6 @@
         <_DotNetDocsTasksAssembly>$(_DotNetDocsTasksRoot)$(_DotNetDocsTaskFramework)\CloudNimble.DotNetDocs.Sdk.Tasks.dll</_DotNetDocsTasksAssembly>
     </PropertyGroup>
 
-    <!--
-        Folder searched for documented projects. Solution builds and Visual Studio set SolutionDir, so use it when MSBuild knows it.
-        Otherwise fall back to the folder above the .docsproj, which is where a docs project usually sits in a solution.
-    -->
-    <PropertyGroup>
-        <_DotNetDocsSolutionDir Condition="'$(SolutionDir)' != '' AND '$(SolutionDir)' != '*Undefined*'">$(SolutionDir)</_DotNetDocsSolutionDir>
-        <_DotNetDocsSolutionDir Condition="'$(_DotNetDocsSolutionDir)' == ''">$(MSBuildProjectDirectory)\..</_DotNetDocsSolutionDir>
-    </PropertyGroup>
-
     <!-- A runtime newer than the newest packaged tasks (e.g. .NET 12) rolls forward onto the net11.0 tasks -->
     <PropertyGroup Condition="!Exists('$(_DotNetDocsTasksAssembly)') AND '$(_DotNetDocsRuntimeMajor)' != '' AND $([MSBuild]::VersionGreaterThan('$(_DotNetDocsRuntimeMajor)', '11'))">
         <_DotNetDocsTaskFramework>net11.0</_DotNetDocsTaskFramework>
@@ -131,20 +122,26 @@
         <Message Text="✅ Resolved @(ResolvedDocumentationReference->Count()) DocumentationReference(s)" Importance="high" />
     </Target>
 
-    <!-- Discover documented projects in solution for documentation generation -->
+    <!-- Discover documented projects: explicit ProjectReferences win; otherwise parse the solution file. -->
     <Target Name="DiscoverDocumentedProjects" Condition="'$(GenerateDocumentation)' == 'true'" AfterTargets="ValidateDocumentationProject">
         <Message Text="🔍 Discovering documented projects in solution..." Importance="high" />
 
-        <!-- Use compiled task to discover projects -->
+        <!-- Author-specified ProjectReferences are the documented set; do not re-apply IsPackable. -->
+        <ItemGroup Condition="'@(ProjectReference)' != ''">
+            <DocumentedProjects Include="@(ProjectReference)" />
+        </ItemGroup>
+
         <CloudNimble.DotNetDocs.Sdk.Tasks.DiscoverDocumentedProjectsTask
-            SolutionDir="$(_DotNetDocsSolutionDir)"
+            Condition="'@(ProjectReference)' == ''"
+            SolutionPath="$(SolutionPath)"
+            ProjectDirectory="$(MSBuildProjectDirectory)"
+            Configuration="$(Configuration)"
             ExcludePatterns="$(ExcludePatterns)">
             <Output TaskParameter="DocumentedProjects" ItemName="DocumentedProjects" />
         </CloudNimble.DotNetDocs.Sdk.Tasks.DiscoverDocumentedProjectsTask>
 
         <Message Text="📚 Found @(DocumentedProjects->Count()) documented projects for documentation" Importance="high" />
 
-        <!-- Show the list of projects that will be documented -->
         <ItemGroup>
             <_ProjectNames Include="@(DocumentedProjects->'%(Filename)')" />
         </ItemGroup>
@@ -168,13 +165,17 @@
     <!-- Generate documentation from existing assemblies -->
     <Target Name="GenerateDocumentation"
             Condition="'$(GenerateDocumentation)' == 'true'"
-            DependsOnTargets="DiscoverDocumentedProjects;DetectMintlifyTemplateMode">
+            DependsOnTargets="DiscoverDocumentedProjects;DetectMintlifyTemplateMode;ResolveReferences">
         <Message Text="🚀 Generating documentation from existing assemblies..." Importance="high" />
 
-        <!-- Extract assembly paths from built projects (only main project assemblies) -->
-        <!-- Only create AssemblyPaths if DocumentedProjects has items to prevent malformed paths from empty batching -->
-        <ItemGroup Condition="'@(DocumentedProjects->Count())' > '0'">
-            <!-- Get assembly paths using the actual target framework and AssemblyName from each project -->
+        <!-- Prefer dlls captured by ResolveProjectReferences via ProjectReference OutputItemType. -->
+        <ItemGroup Condition="'@(DocumentedProjectOutputs->Count())' > '0'">
+            <AssemblyPaths Include="@(DocumentedProjectOutputs)" />
+            <XmlDocPaths Include="@(DocumentedProjectOutputs->'%(RootDir)%(Directory)%(Filename).xml')" />
+        </ItemGroup>
+
+        <!-- Solution-discovered projects are not ProjectReferences; guess the typical SDK output path. -->
+        <ItemGroup Condition="'@(DocumentedProjectOutputs->Count())' == '0' AND '@(DocumentedProjects->Count())' > '0'">
             <AssemblyPaths Include="%(DocumentedProjects.RootDir)%(DocumentedProjects.Directory)bin\$(Configuration)\%(DocumentedProjects.TargetFramework)\%(DocumentedProjects.AssemblyName).dll" />
             <XmlDocPaths Include="%(DocumentedProjects.RootDir)%(DocumentedProjects.Directory)bin\$(Configuration)\%(DocumentedProjects.TargetFramework)\%(DocumentedProjects.AssemblyName).xml" />
         </ItemGroup>
@@ -214,6 +215,10 @@
             ResolvedDocumentationReferences="@(ResolvedDocumentationReference)">
             <Output TaskParameter="GeneratedFiles" ItemName="GeneratedDocumentationFiles" />
         </CloudNimble.DotNetDocs.Sdk.Tasks.GenerateDocumentationTask>
+
+        <ItemGroup>
+            <FileWrites Include="@(GeneratedDocumentationFiles)" />
+        </ItemGroup>
 
         <!-- Check result -->
         <Message Text="✅ Documentation generation completed successfully" Importance="high" />
@@ -274,7 +279,7 @@
 
     <!-- Define a Build target that runs documentation generation -->
     <!-- This allows 'dotnet build' and Visual Studio builds to work -->
-    <Target Name="Build" DependsOnTargets="ValidateDocumentationProject;GenerateDocumentation;DocumentationStats">
+    <Target Name="Build" DependsOnTargets="ValidateDocumentationProject;ResolveReferences;GenerateDocumentation;DocumentationStats">
         <Message Text="✅ Documentation build completed" Importance="high" />
     </Target>
 
@@ -287,7 +292,7 @@
         <Message Text="═══════════════════════════════" Importance="high" />
         <Message Text="" Importance="high" />
         <Message Text="Available Properties:" Importance="high" />
-        <Message Text="  GenerateDocumentation=true    - Generate docs from all packable projects in solution" Importance="high" />
+        <Message Text="  GenerateDocumentation=true    - Generate docs from ProjectReferences, or packable projects in the solution" Importance="high" />
         <Message Text="  GenerateMintlifyDocs=true     - Auto-generate Mintlify docs on build" Importance="high" />
         <Message Text="  LintMarkdown=true             - Lint markdown files on build" Importance="high" />
         <Message Text="  ValidateLinks=true            - Validate links on build" Importance="high" />

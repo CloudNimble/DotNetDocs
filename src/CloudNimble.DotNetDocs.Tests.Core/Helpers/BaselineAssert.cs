@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using CloudNimble.DotNetDocs.Core.Configuration;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace CloudNimble.DotNetDocs.Tests.Core.Helpers
@@ -22,12 +23,29 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Helpers
         /// <summary>
         /// Fails the test, once, when the output folder does not match the baseline folder exactly.
         /// </summary>
+        /// <param name="renderer">The renderer folder, such as <c>MintlifyRenderer</c>.</param>
+        /// <param name="layout">Whether namespaces render as files or folders.</param>
+        /// <param name="includeInternals">Whether internal members are documented.</param>
+        /// <param name="actualDir">The folder the renderer wrote to.</param>
+        /// <remarks>
+        /// Line endings are normalized before contents are compared. The failure message lists every problem found.
+        /// </remarks>
+        public static void DirectoryMatches(string renderer, NamespaceMode layout, bool includeInternals, string actualDir) =>
+            DirectoryMatches(BaselineHelper.Folder(renderer, layout, includeInternals), actualDir);
+
+        #endregion
+
+        #region Private Methods
+
+        /// <summary>
+        /// Fails the test, once, when the output folder does not match the baseline folder exactly.
+        /// </summary>
         /// <param name="baselinesDir">The folder holding the committed baseline files.</param>
         /// <param name="actualDir">The folder the renderer wrote to.</param>
         /// <remarks>
         /// Line endings are normalized before contents are compared. The failure message lists every problem found.
         /// </remarks>
-        public static void DirectoryMatches(string baselinesDir, string actualDir)
+        private static void DirectoryMatches(string baselinesDir, string actualDir)
         {
             if (!Directory.Exists(baselinesDir))
             {
@@ -63,10 +81,6 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Helpers
                     string.Join(Environment.NewLine, problems.Select(p => $"  - {p}")));
             }
         }
-
-        #endregion
-
-        #region Private Methods
 
         /// <summary>
         /// Describes the first line that differs between two files, or returns null when they match.

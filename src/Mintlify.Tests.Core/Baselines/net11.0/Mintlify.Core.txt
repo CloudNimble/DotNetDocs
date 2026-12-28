@@ -1,0 +1,2067 @@
+------------------------------------------------------------
+Mintlify.Core.dll
+------------------------------------------------------------
+
+public class Mintlify.Core.Converters.ApiConfigConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.ApiSpecConfig>
+{
+
+	public ApiConfigConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override Mintlify.Core.Models.ApiSpecConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.ApiSpecConfig? value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.BackgroundImageConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.BackgroundImageConfig>
+{
+
+	public BackgroundImageConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override Mintlify.Core.Models.BackgroundImageConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.BackgroundImageConfig? value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.CodeblocksConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.CodeblocksConfig>
+{
+
+	public CodeblocksConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override Mintlify.Core.Models.CodeblocksConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.CodeblocksConfig? value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.ColorConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.ColorConfig>
+{
+
+	public ColorConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override Mintlify.Core.Models.ColorConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.ColorConfig value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.ContextualHrefConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.ContextualHrefConfig>
+{
+
+	public ContextualHrefConverter()
+
+	public override Mintlify.Core.Models.ContextualHrefConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.ContextualHrefConfig? value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.ContextualOptionConverter : System.Text.Json.Serialization.JsonConverter<object>
+{
+
+	public ContextualOptionConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override object? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, object value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.ContextualOptionListConverter : System.Text.Json.Serialization.JsonConverter<System.Collections.Generic.List<object>>
+{
+
+	public ContextualOptionListConverter()
+
+	public override System.Collections.Generic.List<object> Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, System.Collections.Generic.List<object> value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.IconConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.IconConfig>
+{
+
+	public IconConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override Mintlify.Core.Models.IconConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.IconConfig? value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.MarkdownInstructionsConverter : System.Text.Json.Serialization.JsonConverter<System.Collections.Generic.List<string>>
+{
+
+	public MarkdownInstructionsConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override System.Collections.Generic.List<string>? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, System.Collections.Generic.List<string>? value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.NavigationJsonConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.NavigationConfig>
+{
+
+	public NavigationJsonConverter()
+
+	public override Mintlify.Core.Models.NavigationConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.NavigationConfig value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.NavigationPageConverter : System.Text.Json.Serialization.JsonConverter<object>
+{
+
+	public NavigationPageConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override object? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, object value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.NavigationPageListConverter : System.Text.Json.Serialization.JsonConverter<System.Collections.Generic.List<object>>
+{
+
+	public NavigationPageListConverter()
+
+	public override System.Collections.Generic.List<object> Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, System.Collections.Generic.List<object> value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.PrimaryNavigationConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.PrimaryNavigationConfig>
+{
+
+	public PrimaryNavigationConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override Mintlify.Core.Models.PrimaryNavigationConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.PrimaryNavigationConfig value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.ServerConfigConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.ServerConfig>
+{
+
+	public ServerConfigConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override Mintlify.Core.Models.ServerConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.ServerConfig? value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Converters.SpecRefConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.SpecRefConfig>
+{
+
+	public SpecRefConverter()
+
+	public override bool CanConvert(System.Type typeToConvert)
+
+	public override Mintlify.Core.Models.SpecRefConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.SpecRefConfig? value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.DocsJsonManager
+{
+
+	public DocsJsonManager(Mintlify.Core.DocsJsonValidator? validator = null)
+
+	public DocsJsonManager(string filePath, Mintlify.Core.DocsJsonValidator? validator = null)
+
+	public Mintlify.Core.Models.DocsJsonConfig? Configuration { get; }
+
+	public System.Collections.Generic.List<System.CodeDom.Compiler.CompilerError> ConfigurationErrors { get; }
+
+	public string? FilePath { get; }
+
+	public bool IsLoaded { get; }
+
+	public bool AddNavigationItem(System.Collections.Generic.List<object> pages, object item)
+
+	public bool AddPage(System.Collections.Generic.List<object> pages, string pagePath, bool allowDuplicatePaths = false, bool updateKnownPaths = true)
+
+	public bool AddPage(string groupPath, string pagePath, bool allowDuplicatePaths = false)
+
+	public bool AddPageToGroup(Mintlify.Core.Models.GroupConfig group, string pagePath, bool allowDuplicatePaths = false, bool updateKnownPaths = true)
+
+	public void ApplyDefaults(string? name = null, string theme = "mint")
+
+	public void ApplyUrlPrefix(string prefix)
+
+	public static Mintlify.Core.Models.DocsJsonConfig CreateDefault(string name, string theme = "mint")
+
+	public static System.Collections.Generic.IReadOnlyList<string> FindMissingPages(Mintlify.Core.Models.DocsJsonConfig config, string documentationRootPath)
+
+	public static System.Collections.Generic.IReadOnlyList<string> FindMissingPages(string docsJsonPath)
+
+	public Mintlify.Core.Models.GroupConfig FindOrCreateGroup(System.Collections.Generic.List<object> pages, string groupName)
+
+	public static string GetMissingPageMessage(string pagePath)
+
+	public bool IsPathKnown(string pagePath)
+
+	public void Load()
+
+	public void Load(Mintlify.Core.Models.DocsJsonConfig config)
+
+	public void Load(string content)
+
+	public void Merge(Mintlify.Core.Models.DocsJsonConfig other, bool combineBaseProperties = true, Mintlify.Core.Models.MergeOptions? options = null)
+
+	public void MergeNavigation(Mintlify.Core.Models.NavigationConfig sourceNavigation, Mintlify.Core.Models.MergeOptions? options = null)
+
+	public void MergeNavigation(string filePath, Mintlify.Core.Models.MergeOptions? options = null)
+
+	public void PopulateNavigationFromPath(string path, string[]? fileExtensions = null, bool includeApiReference = false, bool preserveExisting = true, bool allowDuplicatePaths = false, string[]? excludeDirectories = null)
+
+	public void Save()
+
+	public void Save(string filePath)
+
+}
+
+public class Mintlify.Core.DocsJsonValidator
+{
+
+	public DocsJsonValidator()
+
+	public System.Collections.Generic.List<string> Validate(Mintlify.Core.Models.DocsJsonConfig config)
+
+	public void ValidateApi(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateAppearance(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateBanner(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateColors(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateDirectoryAndSdk(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateGroups(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateIcons(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateIntegrations(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateLogo(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateNavigation(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateRequired(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateSeo(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateSpecRefs(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateTheme(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateThemeVersion(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+	public void ValidateThumbnails(Mintlify.Core.Models.DocsJsonConfig config, System.Collections.Generic.List<string> errors)
+
+}
+
+public static class Mintlify.Core.MintlifyConstants
+{
+
+	public static System.Text.Json.JsonSerializerOptions JsonSerializerOptions { get; }
+
+}
+
+public class Mintlify.Core.MintlifyOptions
+{
+
+	public MintlifyOptions()
+
+	public string AppearanceDefault { get; set; }
+
+	public bool AppearanceStrict { get; set; }
+
+	public string BaseUrl { get; set; }
+
+	public bool Clean { get; set; }
+
+	public bool ConfigOnly { get; set; }
+
+	public string? FaviconDark { get; set; }
+
+	public string FaviconLight { get; set; }
+
+	public bool ForceBuild { get; set; }
+
+	public bool GenerateConfig { get; set; }
+
+	public bool GenerateNavigationFiles { get; set; }
+
+	public string GitHubUrl { get; set; }
+
+	public string IconLibrary { get; set; }
+
+	public bool IncludeExamples { get; set; }
+
+	public bool IncludeInheritance { get; set; }
+
+	public bool IncludeInternal { get; set; }
+
+	public bool IncludeSeeAlso { get; set; }
+
+	public string LogoDark { get; set; }
+
+	public string? LogoHref { get; set; }
+
+	public string LogoLight { get; set; }
+
+	public int MaxDepth { get; set; }
+
+	public string? NamespaceFilter { get; set; }
+
+	public string OutputDirectory { get; set; }
+
+	public bool PreserveExistingConfig { get; set; }
+
+	public string PrimaryColor { get; set; }
+
+	public string PrimaryDarkColor { get; set; }
+
+	public string? SearchPrompt { get; set; }
+
+	public string SeoIndexing { get; set; }
+
+	public string SiteDescription { get; set; }
+
+	public string SiteName { get; set; }
+
+	public string? SolutionNamePrefix { get; set; }
+
+	public bool StripBackticksAroundLinks { get; set; }
+
+	public string Theme { get; set; }
+
+	public string? TypeFilter { get; set; }
+
+	public bool Verbose { get; set; }
+
+	public string WebsiteUrl { get; set; }
+
+	public void Validate()
+
+}
+
+public class Mintlify.Core.Models.AnchorConfig : Mintlify.Core.Models.NavigationSectionBase
+{
+
+	public AnchorConfig()
+
+	public string Anchor { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.TabConfig>? Tabs { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ApiConfig
+{
+
+	public ApiConfig()
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.ApiConfigConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("asyncapi")]
+	public Mintlify.Core.Models.ApiSpecConfig? AsyncApi { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("examples")]
+	public Mintlify.Core.Models.ApiExamplesConfig? Examples { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("mdx")]
+	public Mintlify.Core.Models.MdxConfig? Mdx { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.ApiConfigConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("openapi")]
+	public Mintlify.Core.Models.ApiSpecConfig? OpenApi { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("optional")]
+	public string? Optional { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("params")]
+	public Mintlify.Core.Models.ApiParamsConfig? Params { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("playground")]
+	public Mintlify.Core.Models.ApiPlaygroundConfig? Playground { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("url")]
+	public string? Url { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ApiExamplesConfig
+{
+
+	public ApiExamplesConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("autogenerate")]
+	public bool? Autogenerate { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("defaults")]
+	public string? Defaults { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("languages")]
+	public System.Collections.Generic.List<string>? Languages { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("prefill")]
+	public bool? Prefill { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ApiParamsConfig
+{
+
+	public ApiParamsConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("expanded")]
+	public string? Expanded { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("post")]
+	public System.Collections.Generic.List<string>? Post { get; set; }
+
+	public static string? NormalizeExpanded(string? value)
+
+}
+
+public class Mintlify.Core.Models.ApiPlaygroundConfig
+{
+
+	public ApiPlaygroundConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("credentials")]
+	public bool? Credentials { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("display")]
+	public string? Display { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("proxy")]
+	public bool? Proxy { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ApiSpecConfig
+{
+
+	public ApiSpecConfig()
+
+	public string? Directory { get; set; }
+
+	public System.Collections.Generic.List<string>? Overlays { get; set; }
+
+	public string? Source { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	public System.Collections.Generic.List<Mintlify.Core.Models.ApiSpecConfig>? Specs { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	public System.Collections.Generic.List<string>? Urls { get; set; }
+
+	public override string ToString()
+
+	public static implicit operator Mintlify.Core.Models.ApiSpecConfig?(System.Collections.Generic.List<string>? urls)
+
+	public static implicit operator Mintlify.Core.Models.ApiSpecConfig?(string? url)
+
+	public static implicit operator System.Collections.Generic.List<string>?(Mintlify.Core.Models.ApiSpecConfig? apiSpecConfig)
+
+	public static implicit operator string?(Mintlify.Core.Models.ApiSpecConfig? apiSpecConfig)
+
+}
+
+public class Mintlify.Core.Models.AppearanceConfig
+{
+
+	public AppearanceConfig()
+
+	public string? Default { get; set; }
+
+	public bool? Strict { get; set; }
+
+}
+
+public class Mintlify.Core.Models.BackgroundConfig
+{
+
+	public BackgroundConfig()
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.ColorConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("color")]
+	public Mintlify.Core.Models.ColorConfig? Color { get; set; }
+
+	public string? Decoration { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.BackgroundImageConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("image")]
+	public Mintlify.Core.Models.BackgroundImageConfig? Image { get; set; }
+
+}
+
+public class Mintlify.Core.Models.BackgroundImageConfig : Mintlify.Core.Models.ThemePairConfig
+{
+
+	public BackgroundImageConfig()
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	public string? Url { get; set; }
+
+	public override string ToString()
+
+	public static implicit operator Mintlify.Core.Models.BackgroundImageConfig?(string? url)
+
+	public static implicit operator string?(Mintlify.Core.Models.BackgroundImageConfig? backgroundImageConfig)
+
+}
+
+public class Mintlify.Core.Models.BannerConfig
+{
+
+	public BannerConfig()
+
+	public Mintlify.Core.Models.ColorPairConfig? Color { get; set; }
+
+	public string? Content { get; set; }
+
+	public bool? Dismissible { get; set; }
+
+	public string? Type { get; set; }
+
+}
+
+public class Mintlify.Core.Models.CodeblockLanguagesConfig
+{
+
+	public CodeblockLanguagesConfig()
+
+	public System.Collections.Generic.List<string>? Custom { get; set; }
+
+}
+
+public class Mintlify.Core.Models.CodeblocksConfig
+{
+
+	public CodeblocksConfig()
+
+	public Mintlify.Core.Models.CodeblockLanguagesConfig? Languages { get; set; }
+
+	public string? Theme { get; set; }
+
+	public Mintlify.Core.Models.ThemePairConfig? ThemePair { get; set; }
+
+	public override string ToString()
+
+	public static implicit operator Mintlify.Core.Models.CodeblocksConfig?(string? theme)
+
+	public static implicit operator string?(Mintlify.Core.Models.CodeblocksConfig? config)
+
+}
+
+public class Mintlify.Core.Models.ColorConfig : Mintlify.Core.Models.ThemePairConfig
+{
+
+	public ColorConfig()
+
+	public ColorConfig(string? color)
+
+	public ColorConfig(string? light, string? dark)
+
+	public static implicit operator Mintlify.Core.Models.ColorConfig?(Mintlify.Core.Models.ColorPairConfig? colorPairConfig)
+
+	public static implicit operator Mintlify.Core.Models.ColorConfig?(string? color)
+
+	public static implicit operator Mintlify.Core.Models.ColorPairConfig?(Mintlify.Core.Models.ColorConfig? colorConfig)
+
+	public static implicit operator string?(Mintlify.Core.Models.ColorConfig? colorConfig)
+
+}
+
+public class Mintlify.Core.Models.ColorPairConfig : Mintlify.Core.Models.ThemePairConfig
+{
+
+	public ColorPairConfig()
+
+	public static implicit operator Mintlify.Core.Models.ColorPairConfig?(string? color)
+
+	public static implicit operator string?(Mintlify.Core.Models.ColorPairConfig? colorPairConfig)
+
+}
+
+public class Mintlify.Core.Models.ColorsConfig : Mintlify.Core.Models.ThemePairConfig
+{
+
+	public ColorsConfig()
+
+	public string Primary { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ContextualConfig
+{
+
+	public ContextualConfig()
+
+	public string? Display { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.ContextualOptionListConverter))]
+	public System.Collections.Generic.List<object>? Options { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ContextualHrefConfig
+{
+
+	public ContextualHrefConfig()
+
+	public string? Base { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.ContextualHrefQueryConfig>? Query { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	public string? Url { get; set; }
+
+	public static implicit operator Mintlify.Core.Models.ContextualHrefConfig?(string? url)
+
+	public static implicit operator string?(Mintlify.Core.Models.ContextualHrefConfig? href)
+
+}
+
+public class Mintlify.Core.Models.ContextualHrefQueryConfig
+{
+
+	public ContextualHrefQueryConfig()
+
+	public string? Key { get; set; }
+
+	public string? Value { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ContextualOptionConfig
+{
+
+	public ContextualOptionConfig()
+
+	public string? Description { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.ContextualHrefConverter))]
+	public Mintlify.Core.Models.ContextualHrefConfig? Href { get; set; }
+
+	public Mintlify.Core.Models.IconConfig? Icon { get; set; }
+
+	public string? Title { get; set; }
+
+}
+
+public class Mintlify.Core.Models.DocsJsonConfig
+{
+
+	public DocsJsonConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("api")]
+	public Mintlify.Core.Models.ApiConfig? Api { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("appearance")]
+	public Mintlify.Core.Models.AppearanceConfig? Appearance { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("background")]
+	public Mintlify.Core.Models.BackgroundConfig? Background { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("banner")]
+	public Mintlify.Core.Models.BannerConfig? Banner { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("colors")]
+	public Mintlify.Core.Models.ColorsConfig Colors { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("contextual")]
+	public Mintlify.Core.Models.ContextualConfig? Contextual { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("description")]
+	public string? Description { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("errors")]
+	public Mintlify.Core.Models.ErrorsConfig? Errors { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("favicon")]
+	public Mintlify.Core.Models.FaviconConfig? Favicon { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("fonts")]
+	public Mintlify.Core.Models.FontsConfig? Fonts { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("footer")]
+	public Mintlify.Core.Models.FooterConfig? Footer { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("icons")]
+	public Mintlify.Core.Models.IconsConfig? Icons { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("integrations")]
+	public Mintlify.Core.Models.IntegrationsConfig? Integrations { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("interaction")]
+	public Mintlify.Core.Models.InteractionConfig? Interaction { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("logo")]
+	public Mintlify.Core.Models.LogoConfig? Logo { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("markdown")]
+	public Mintlify.Core.Models.MarkdownConfig? Markdown { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("metadata")]
+	public Mintlify.Core.Models.MetadataConfig? Metadata { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("name")]
+	public string Name { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("navbar")]
+	public Mintlify.Core.Models.NavbarConfig? Navbar { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("navigation")]
+	public Mintlify.Core.Models.NavigationConfig Navigation { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("packages")]
+	public Mintlify.Core.Models.PackagesConfig? Packages { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("public")]
+	public bool? Public { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("redirects")]
+	public System.Collections.Generic.List<Mintlify.Core.Models.RedirectConfig>? Redirects { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("$schema")]
+	public string? Schema { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("search")]
+	public Mintlify.Core.Models.SearchConfig? Search { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("seo")]
+	public Mintlify.Core.Models.SeoConfig? Seo { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("styling")]
+	public Mintlify.Core.Models.StylingConfig? Styling { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("theme")]
+	public string Theme { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("themeVersion")]
+	public int? ThemeVersion { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("thumbnails")]
+	public Mintlify.Core.Models.ThumbnailsConfig? Thumbnails { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("variables")]
+	public System.Collections.Generic.Dictionary<string, string>? Variables { get; set; }
+
+}
+
+public class Mintlify.Core.Models.DropdownConfig : Mintlify.Core.Models.NavigationSectionBase
+{
+
+	public DropdownConfig()
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.AnchorConfig>? Anchors { get; set; }
+
+	public string Dropdown { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.TabConfig>? Tabs { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Error404Config
+{
+
+	public Error404Config()
+
+	public string? Description { get; set; }
+
+	public bool? Redirect { get; set; }
+
+	public string? Title { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ErrorsConfig
+{
+
+	public ErrorsConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("404")]
+	public Mintlify.Core.Models.Error404Config? NotFound { get; set; }
+
+}
+
+[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Models.FaviconConfigJsonConverter))]
+public class Mintlify.Core.Models.FaviconConfig : Mintlify.Core.Models.ThemePairConfig
+{
+
+	public FaviconConfig()
+
+	public FaviconConfig(string? faviconPath)
+
+	public override string ToString()
+
+	public static implicit operator Mintlify.Core.Models.FaviconConfig?(string? path)
+
+	public static implicit operator string?(Mintlify.Core.Models.FaviconConfig? faviconConfig)
+
+}
+
+public class Mintlify.Core.Models.FaviconConfigJsonConverter : System.Text.Json.Serialization.JsonConverter<Mintlify.Core.Models.FaviconConfig>
+{
+
+	public FaviconConfigJsonConverter()
+
+	public override Mintlify.Core.Models.FaviconConfig? Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+
+	public override void Write(System.Text.Json.Utf8JsonWriter writer, Mintlify.Core.Models.FaviconConfig value, System.Text.Json.JsonSerializerOptions options)
+
+}
+
+public class Mintlify.Core.Models.FontConfig
+{
+
+	public FontConfig()
+
+	public string? Family { get; set; }
+
+	public string? Format { get; set; }
+
+	public string? Source { get; set; }
+
+	public int? Weight { get; set; }
+
+}
+
+public class Mintlify.Core.Models.FontsConfig
+{
+
+	public FontsConfig()
+
+	public Mintlify.Core.Models.FontConfig? Body { get; set; }
+
+	public string? Family { get; set; }
+
+	public string? Format { get; set; }
+
+	public Mintlify.Core.Models.FontConfig? Heading { get; set; }
+
+	public string? Source { get; set; }
+
+	public int? Weight { get; set; }
+
+}
+
+public class Mintlify.Core.Models.FooterConfig
+{
+
+	public FooterConfig()
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.FooterLinkGroup>? Links { get; set; }
+
+	public System.Collections.Generic.Dictionary<string, string>? Socials { get; set; }
+
+}
+
+public class Mintlify.Core.Models.FooterLink
+{
+
+	public FooterLink()
+
+	public string? Href { get; set; }
+
+	public string Label { get; set; }
+
+}
+
+public class Mintlify.Core.Models.FooterLinkGroup
+{
+
+	public FooterLinkGroup()
+
+	public string Header { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.FooterLink>? Items { get; set; }
+
+}
+
+public class Mintlify.Core.Models.FrontMatterConfig
+{
+
+	public FrontMatterConfig()
+
+	public string Canonical { get; set; }
+
+	public System.Collections.Generic.List<string> Classes { get; set; }
+
+	public System.Collections.Generic.Dictionary<string, string> Data { get; set; }
+
+	public bool? Deprecated { get; set; }
+
+	public string Description { get; set; }
+
+	public System.Collections.Generic.List<string> Groups { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	public string Icon { get; set; }
+
+	public string IconType { get; set; }
+
+	public System.Collections.Generic.Dictionary<string, string> Meta { get; set; }
+
+	public string Mode { get; set; }
+
+	public string OgDescription { get; set; }
+
+	public string OgImage { get; set; }
+
+	public string OgTitle { get; set; }
+
+	public int? Order { get; set; }
+
+	public bool? Public { get; set; }
+
+	public string Robots { get; set; }
+
+	public string SidebarTitle { get; set; }
+
+	public string Tag { get; set; }
+
+	public string Title { get; set; }
+
+	public string Url { get; set; }
+
+	public string Version { get; set; }
+
+	public static Mintlify.Core.Models.FrontMatterConfig Create(string title, string? description = null)
+
+	public static string EscapeYamlValue(string value)
+
+	public string ToYaml()
+
+}
+
+public class Mintlify.Core.Models.GlobalAnchorConfig
+{
+
+	public GlobalAnchorConfig()
+
+	public string Anchor { get; set; }
+
+	public Mintlify.Core.Models.ColorPairConfig? Color { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	public string? Href { get; set; }
+
+	public object? Icon { get; set; }
+
+}
+
+public class Mintlify.Core.Models.GlobalDropdownConfig
+{
+
+	public GlobalDropdownConfig()
+
+	public Mintlify.Core.Models.ColorPairConfig? Color { get; set; }
+
+	public string? Description { get; set; }
+
+	public string Dropdown { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	public string? Href { get; set; }
+
+	public object? Icon { get; set; }
+
+}
+
+public class Mintlify.Core.Models.GlobalLanguageConfig
+{
+
+	public GlobalLanguageConfig()
+
+	public Mintlify.Core.Models.BannerConfig? Banner { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("default")]
+	public bool? Default { get; set; }
+
+	public string? Directory { get; set; }
+
+	public Mintlify.Core.Models.FooterConfig? Footer { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	public string? Href { get; set; }
+
+	public string Language { get; set; }
+
+	public Mintlify.Core.Models.NavbarConfig? Navbar { get; set; }
+
+	public Mintlify.Core.Models.NavThumbnailConfig? Thumbnail { get; set; }
+
+}
+
+public class Mintlify.Core.Models.GlobalNavigationConfig
+{
+
+	public GlobalNavigationConfig()
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GlobalAnchorConfig>? Anchors { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GlobalDropdownConfig>? Dropdowns { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GlobalLanguageConfig>? Languages { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.ProductConfig>? Products { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GlobalTabConfig>? Tabs { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GlobalVersionConfig>? Versions { get; set; }
+
+}
+
+public class Mintlify.Core.Models.GlobalTabConfig
+{
+
+	public GlobalTabConfig()
+
+	public string? Align { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	public string? Href { get; set; }
+
+	public object? Icon { get; set; }
+
+	public string Tab { get; set; }
+
+}
+
+public class Mintlify.Core.Models.GlobalVersionConfig
+{
+
+	public GlobalVersionConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("default")]
+	public bool? Default { get; set; }
+
+	public string? Directory { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	public string? Href { get; set; }
+
+	public Mintlify.Core.Models.SdkRefConfig? Sdk { get; set; }
+
+	public string? Tag { get; set; }
+
+	public Mintlify.Core.Models.NavThumbnailConfig? Thumbnail { get; set; }
+
+	public string Version { get; set; }
+
+}
+
+public class Mintlify.Core.Models.GroupConfig : Mintlify.Core.Models.NavigationItemBase
+{
+
+	public GroupConfig()
+
+	public bool? Expanded { get; set; }
+
+	public string Group { get; set; }
+
+	public string? Root { get; set; }
+
+	public string? Tag { get; set; }
+
+}
+
+public class Mintlify.Core.Models.IconConfig
+{
+
+	public IconConfig()
+
+	public string? Library { get; set; }
+
+	public string Name { get; set; }
+
+	public string? Style { get; set; }
+
+	public override string ToString()
+
+	public static implicit operator Mintlify.Core.Models.IconConfig?(string? iconName)
+
+	public static implicit operator string?(Mintlify.Core.Models.IconConfig? iconConfig)
+
+}
+
+public class Mintlify.Core.Models.IconsConfig
+{
+
+	public IconsConfig()
+
+	public string? Library { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.AdobeConfig
+{
+
+	public AdobeConfig()
+
+	public string? LaunchUrl { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.AmplitudeConfig
+{
+
+	public AmplitudeConfig()
+
+	public string? ApiKey { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.ClarityConfig
+{
+
+	public ClarityConfig()
+
+	public string? ProjectId { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.ClearbitConfig
+{
+
+	public ClearbitConfig()
+
+	public string? PublicApiKey { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.CookiesConfig
+{
+
+	public CookiesConfig()
+
+	public string? Key { get; set; }
+
+	public string? Value { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.FathomConfig
+{
+
+	public FathomConfig()
+
+	public string? SiteId { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.FrontChatConfig
+{
+
+	public FrontChatConfig()
+
+	public string? SnippetId { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.GoogleAnalytics4Config
+{
+
+	public GoogleAnalytics4Config()
+
+	public string? MeasurementId { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.GtmConfig
+{
+
+	public GtmConfig()
+
+	public string? TagId { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.HeapConfig
+{
+
+	public HeapConfig()
+
+	public string? AppId { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.HightouchConfig
+{
+
+	public HightouchConfig()
+
+	public string? ApiKey { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.HotjarConfig
+{
+
+	public HotjarConfig()
+
+	public string? Hjid { get; set; }
+
+	public string? Hjsv { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.IntercomConfig
+{
+
+	public IntercomConfig()
+
+	public string? AppId { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.KoalaConfig
+{
+
+	public KoalaConfig()
+
+	public string? PublicApiKey { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.LogRocketConfig
+{
+
+	public LogRocketConfig()
+
+	public string? AppId { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.MixpanelConfig
+{
+
+	public MixpanelConfig()
+
+	public string? ProjectToken { get; set; }
+
+	public string? Region { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.OneTrustConfig
+{
+
+	public OneTrustConfig()
+
+	public string? CategoryId { get; set; }
+
+	public string? DomainScript { get; set; }
+
+	public string? ScriptSource { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.PirschConfig
+{
+
+	public PirschConfig()
+
+	public string? Id { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.PlausibleConfig
+{
+
+	public PlausibleConfig()
+
+	public string? Domain { get; set; }
+
+	public string? Server { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.PostHogConfig
+{
+
+	public PostHogConfig()
+
+	public string? ApiHost { get; set; }
+
+	public string? ApiKey { get; set; }
+
+	public bool? SessionRecording { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.SegmentConfig
+{
+
+	public SegmentConfig()
+
+	public string? CdnUrl { get; set; }
+
+	public string? Key { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.TelemetryConfig
+{
+
+	public TelemetryConfig()
+
+	public bool? Enabled { get; set; }
+
+}
+
+public class Mintlify.Core.Models.Integrations.TranscendConfig
+{
+
+	public TranscendConfig()
+
+	public string? AnalyticsPurpose { get; set; }
+
+	public string? BundleId { get; set; }
+
+}
+
+public class Mintlify.Core.Models.IntegrationsConfig
+{
+
+	public IntegrationsConfig()
+
+	public Mintlify.Core.Models.Integrations.AdobeConfig? Adobe { get; set; }
+
+	public Mintlify.Core.Models.Integrations.AmplitudeConfig? Amplitude { get; set; }
+
+	public Mintlify.Core.Models.Integrations.ClarityConfig? Clarity { get; set; }
+
+	public Mintlify.Core.Models.Integrations.ClearbitConfig? Clearbit { get; set; }
+
+	public Mintlify.Core.Models.Integrations.CookiesConfig? Cookies { get; set; }
+
+	public Mintlify.Core.Models.Integrations.FathomConfig? Fathom { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("frontchat")]
+	public Mintlify.Core.Models.Integrations.FrontChatConfig? FrontChat { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("ga4")]
+	public Mintlify.Core.Models.Integrations.GoogleAnalytics4Config? GoogleAnalytics4 { get; set; }
+
+	public Mintlify.Core.Models.Integrations.GtmConfig? Gtm { get; set; }
+
+	public Mintlify.Core.Models.Integrations.HeapConfig? Heap { get; set; }
+
+	public Mintlify.Core.Models.Integrations.HightouchConfig? Hightouch { get; set; }
+
+	public Mintlify.Core.Models.Integrations.HotjarConfig? Hotjar { get; set; }
+
+	public Mintlify.Core.Models.Integrations.IntercomConfig? Intercom { get; set; }
+
+	public Mintlify.Core.Models.Integrations.KoalaConfig? Koala { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("logrocket")]
+	public Mintlify.Core.Models.Integrations.LogRocketConfig? LogRocket { get; set; }
+
+	public Mintlify.Core.Models.Integrations.MixpanelConfig? Mixpanel { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("onetrust")]
+	public Mintlify.Core.Models.Integrations.OneTrustConfig? OneTrust { get; set; }
+
+	public Mintlify.Core.Models.Integrations.PirschConfig? Pirsch { get; set; }
+
+	public Mintlify.Core.Models.Integrations.PlausibleConfig? Plausible { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("posthog")]
+	public Mintlify.Core.Models.Integrations.PostHogConfig? PostHog { get; set; }
+
+	public Mintlify.Core.Models.Integrations.SegmentConfig? Segment { get; set; }
+
+	public Mintlify.Core.Models.Integrations.TelemetryConfig? Telemetry { get; set; }
+
+	public Mintlify.Core.Models.Integrations.TranscendConfig? Transcend { get; set; }
+
+}
+
+public class Mintlify.Core.Models.InteractionConfig
+{
+
+	public InteractionConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("drilldown")]
+	public bool? Drilldown { get; set; }
+
+}
+
+public class Mintlify.Core.Models.LanguageConfig
+{
+
+	public LanguageConfig()
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.AnchorConfig>? Anchors { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("asyncapi")]
+	public object? AsyncApi { get; set; }
+
+	public Mintlify.Core.Models.BannerConfig? Banner { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("default")]
+	public bool? Default { get; set; }
+
+	public string? Directory { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.DropdownConfig>? Dropdowns { get; set; }
+
+	public Mintlify.Core.Models.FooterConfig? Footer { get; set; }
+
+	public Mintlify.Core.Models.GlobalNavigationConfig? Global { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GroupConfig>? Groups { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	public string? Href { get; set; }
+
+	public string Language { get; set; }
+
+	public Mintlify.Core.Models.NavbarConfig? Navbar { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("openapi")]
+	public object? OpenApi { get; set; }
+
+	public System.Collections.Generic.List<object>? Pages { get; set; }
+
+	public Mintlify.Core.Models.SdkRefConfig? Sdk { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.TabConfig>? Tabs { get; set; }
+
+	public Mintlify.Core.Models.NavThumbnailConfig? Thumbnail { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.VersionConfig>? Versions { get; set; }
+
+}
+
+public class Mintlify.Core.Models.LogoConfig : Mintlify.Core.Models.ThemePairConfig
+{
+
+	public LogoConfig()
+
+	public string? Href { get; set; }
+
+	public static implicit operator Mintlify.Core.Models.LogoConfig?(string? path)
+
+	public static implicit operator string?(Mintlify.Core.Models.LogoConfig? logoConfig)
+
+}
+
+public class Mintlify.Core.Models.MarkdownConfig
+{
+
+	public MarkdownConfig()
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.MarkdownInstructionsConverter))]
+	public System.Collections.Generic.List<string>? Instructions { get; set; }
+
+	public bool? Schema { get; set; }
+
+}
+
+public class Mintlify.Core.Models.MdxAuthConfig
+{
+
+	public MdxAuthConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("method")]
+	public string? Method { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("name")]
+	public string? Name { get; set; }
+
+}
+
+public class Mintlify.Core.Models.MdxConfig
+{
+
+	public MdxConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("auth")]
+	public Mintlify.Core.Models.MdxAuthConfig? Auth { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.ServerConfigConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("server")]
+	public Mintlify.Core.Models.ServerConfig? Server { get; set; }
+
+}
+
+public class Mintlify.Core.Models.MenuConfig
+{
+
+	public MenuConfig()
+
+	public string? Description { get; set; }
+
+	public string? Directory { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GroupConfig>? Groups { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	public string? Href { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.IconConverter))]
+	public Mintlify.Core.Models.IconConfig? Icon { get; set; }
+
+	public string Item { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.NavigationPageListConverter))]
+	public System.Collections.Generic.List<object>? Pages { get; set; }
+
+	public Mintlify.Core.Models.SdkRefConfig? Sdk { get; set; }
+
+	public Mintlify.Core.Models.NavThumbnailConfig? Thumbnail { get; set; }
+
+}
+
+public class Mintlify.Core.Models.MergeOptions
+{
+
+	public MergeOptions()
+
+	public bool AddRootPagesToGettingStarted { get; set; }
+
+	public bool CombineEmptyGroups { get; set; }
+
+}
+
+public class Mintlify.Core.Models.MetadataConfig
+{
+
+	public MetadataConfig()
+
+	public bool? Timestamp { get; set; }
+
+}
+
+public class Mintlify.Core.Models.NavThumbnailConfig
+{
+
+	public NavThumbnailConfig()
+
+	public string? Appearance { get; set; }
+
+	public string? Background { get; set; }
+
+	public string? Eyebrow { get; set; }
+
+	public string? Preset { get; set; }
+
+	public string? Surface { get; set; }
+
+}
+
+public class Mintlify.Core.Models.NavbarConfig
+{
+
+	public NavbarConfig()
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.NavbarLink>? Links { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.PrimaryNavigationConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("primary")]
+	public Mintlify.Core.Models.PrimaryNavigationConfig? Primary { get; set; }
+
+}
+
+public class Mintlify.Core.Models.NavbarLink
+{
+
+	public NavbarLink()
+
+	public string? Href { get; set; }
+
+	public object? Icon { get; set; }
+
+	public string Label { get; set; }
+
+	public string? Type { get; set; }
+
+}
+
+public class Mintlify.Core.Models.NavigationConfig
+{
+
+	public NavigationConfig()
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.AnchorConfig>? Anchors { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("directory")]
+	public string? Directory { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.DropdownConfig>? Dropdowns { get; set; }
+
+	public Mintlify.Core.Models.GlobalNavigationConfig? Global { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.SpecRefConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("graphql")]
+	public Mintlify.Core.Models.SpecRefConfig? Graphql { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GroupConfig>? Groups { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.LanguageConfig>? Languages { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.SpecRefConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("mcp")]
+	public Mintlify.Core.Models.SpecRefConfig? Mcp { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.NavigationPageListConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("pages")]
+	public System.Collections.Generic.List<object>? Pages { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.ProductConfig>? Products { get; set; }
+
+	public Mintlify.Core.Models.SdkRefConfig? Sdk { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.TabConfig>? Tabs { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.VersionConfig>? Versions { get; set; }
+
+}
+
+public abstract class Mintlify.Core.Models.NavigationContainerBase : Mintlify.Core.Models.NavigationItemBase
+{
+
+	protected NavigationContainerBase()
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GroupConfig>? Groups { get; set; }
+
+	public string? Href { get; set; }
+
+}
+
+public abstract class Mintlify.Core.Models.NavigationItemBase
+{
+
+	protected NavigationItemBase()
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.ApiConfigConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("asyncapi")]
+	public Mintlify.Core.Models.ApiSpecConfig? AsyncApi { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("directory")]
+	public string? Directory { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.SpecRefConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("graphql")]
+	public Mintlify.Core.Models.SpecRefConfig? Graphql { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.IconConverter))]
+	public Mintlify.Core.Models.IconConfig? Icon { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.SpecRefConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("mcp")]
+	public Mintlify.Core.Models.SpecRefConfig? Mcp { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.ApiConfigConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("openapi")]
+	public Mintlify.Core.Models.ApiSpecConfig? OpenApi { get; set; }
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.NavigationPageListConverter))]
+	public System.Collections.Generic.List<object>? Pages { get; set; }
+
+	public Mintlify.Core.Models.SdkRefConfig? Sdk { get; set; }
+
+	public bool? Searchable { get; set; }
+
+	public Mintlify.Core.Models.NavThumbnailConfig? Thumbnail { get; set; }
+
+}
+
+public class Mintlify.Core.Models.NavigationLinkConfig
+{
+
+	public NavigationLinkConfig()
+
+	public string? Href { get; set; }
+
+	public string? Title { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("type")]
+	public string Type { get; set; }
+
+}
+
+public abstract class Mintlify.Core.Models.NavigationSectionBase : Mintlify.Core.Models.NavigationContainerBase
+{
+
+	protected NavigationSectionBase()
+
+	public Mintlify.Core.Models.ColorPairConfig? Color { get; set; }
+
+	public string? Description { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.DropdownConfig>? Dropdowns { get; set; }
+
+	public Mintlify.Core.Models.GlobalNavigationConfig? Global { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.LanguageConfig>? Languages { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.VersionConfig>? Versions { get; set; }
+
+}
+
+public class Mintlify.Core.Models.PackagesConfig
+{
+
+	public PackagesConfig()
+
+	public System.Collections.Generic.List<string>? Css { get; set; }
+
+	public string? Provider { get; set; }
+
+	public System.Collections.Generic.Dictionary<string, string>? Registries { get; set; }
+
+	public bool? Ssr { get; set; }
+
+}
+
+public class Mintlify.Core.Models.PrimaryNavigationConfig
+{
+
+	public PrimaryNavigationConfig()
+
+	public PrimaryNavigationConfig(string href)
+
+	public PrimaryNavigationConfig(string label, string href)
+
+	public string? Href { get; set; }
+
+	public string? Label { get; set; }
+
+	public string? Type { get; set; }
+
+	public static Mintlify.Core.Models.PrimaryNavigationConfig Button(string label, string href)
+
+	public static Mintlify.Core.Models.PrimaryNavigationConfig GitHub(string href)
+
+	public override string ToString()
+
+}
+
+public class Mintlify.Core.Models.ProductConfig : Mintlify.Core.Models.NavigationContainerBase
+{
+
+	public ProductConfig()
+
+	public string? Description { get; set; }
+
+	public string? Name { get; set; }
+
+	public string Product { get; set; }
+
+}
+
+public class Mintlify.Core.Models.RedirectConfig
+{
+
+	public RedirectConfig()
+
+	public string Destination { get; set; }
+
+	public bool? Permanent { get; set; }
+
+	public string Source { get; set; }
+
+}
+
+public class Mintlify.Core.Models.SdkRefConfig
+{
+
+	public SdkRefConfig()
+
+	public string? Directory { get; set; }
+
+	public string? Format { get; set; }
+
+	public string? Source { get; set; }
+
+}
+
+public class Mintlify.Core.Models.SearchConfig
+{
+
+	public SearchConfig()
+
+	public string? Prompt { get; set; }
+
+}
+
+public class Mintlify.Core.Models.SeoConfig
+{
+
+	public SeoConfig()
+
+	public string? Indexing { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("metatags")]
+	public System.Collections.Generic.Dictionary<string, string>? Metatags { get; set; }
+
+	public Mintlify.Core.Models.SeoOrganizationConfig? Organization { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.SeoPathConfig>? Paths { get; set; }
+
+	public bool? TrailingSlash { get; set; }
+
+}
+
+public class Mintlify.Core.Models.SeoOrganizationConfig
+{
+
+	public SeoOrganizationConfig()
+
+	public string? Id { get; set; }
+
+	public string? LegalName { get; set; }
+
+	public string? Logo { get; set; }
+
+	public string? Name { get; set; }
+
+	public System.Collections.Generic.List<string>? SameAs { get; set; }
+
+	public string? Url { get; set; }
+
+}
+
+public class Mintlify.Core.Models.SeoPathConfig
+{
+
+	public SeoPathConfig()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("metatags")]
+	public System.Collections.Generic.Dictionary<string, string>? Metatags { get; set; }
+
+	public string? Path { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ServerConfig
+{
+
+	public ServerConfig()
+
+	public string? Url { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	public System.Collections.Generic.List<string>? Urls { get; set; }
+
+	public override string ToString()
+
+	public static implicit operator Mintlify.Core.Models.ServerConfig?(System.Collections.Generic.List<string>? urls)
+
+	public static implicit operator Mintlify.Core.Models.ServerConfig?(string? url)
+
+	public static implicit operator System.Collections.Generic.List<string>?(Mintlify.Core.Models.ServerConfig? serverConfig)
+
+	public static implicit operator string?(Mintlify.Core.Models.ServerConfig? serverConfig)
+
+}
+
+public class Mintlify.Core.Models.SourceRefConfig
+{
+
+	public SourceRefConfig()
+
+	public string? SourceRef { get; set; }
+
+}
+
+public class Mintlify.Core.Models.SpecRefConfig
+{
+
+	public SpecRefConfig()
+
+	public string? Directory { get; set; }
+
+	public string? Source { get; set; }
+
+	public override string ToString()
+
+	public static implicit operator Mintlify.Core.Models.SpecRefConfig?(string? source)
+
+	public static implicit operator string?(Mintlify.Core.Models.SpecRefConfig? specRef)
+
+}
+
+public class Mintlify.Core.Models.StylingConfig
+{
+
+	public StylingConfig()
+
+	[System.Text.Json.Serialization.JsonConverterAttribute(typeof(Mintlify.Core.Converters.CodeblocksConverter))]
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("codeblocks")]
+	public Mintlify.Core.Models.CodeblocksConfig? Codeblocks { get; set; }
+
+	public string? Eyebrows { get; set; }
+
+	public bool? Latex { get; set; }
+
+}
+
+public class Mintlify.Core.Models.TabConfig : Mintlify.Core.Models.NavigationSectionBase
+{
+
+	public TabConfig()
+
+	public string? Align { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.AnchorConfig>? Anchors { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.MenuConfig>? Menu { get; set; }
+
+	public string Tab { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ThemePairConfig
+{
+
+	public ThemePairConfig()
+
+	public virtual string? Dark { get; set; }
+
+	public virtual string? Light { get; set; }
+
+	public override string ToString()
+
+	public static implicit operator Mintlify.Core.Models.ThemePairConfig?(string? value)
+
+	public static implicit operator string?(Mintlify.Core.Models.ThemePairConfig? config)
+
+}
+
+public class Mintlify.Core.Models.ThumbnailEyebrowConfig
+{
+
+	public ThumbnailEyebrowConfig()
+
+	public string? Color { get; set; }
+
+	public string? Source { get; set; }
+
+	public string? Style { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ThumbnailFontsConfig
+{
+
+	public ThumbnailFontsConfig()
+
+	public string? Family { get; set; }
+
+	public string? Format { get; set; }
+
+	public string? Source { get; set; }
+
+}
+
+public class Mintlify.Core.Models.ThumbnailsConfig
+{
+
+	public ThumbnailsConfig()
+
+	public string? Appearance { get; set; }
+
+	public string? Background { get; set; }
+
+	public Mintlify.Core.Models.ThumbnailEyebrowConfig? Eyebrow { get; set; }
+
+	public Mintlify.Core.Models.ThumbnailFontsConfig? Fonts { get; set; }
+
+	public string? Preset { get; set; }
+
+	public string? Surface { get; set; }
+
+}
+
+public class Mintlify.Core.Models.VersionConfig
+{
+
+	public VersionConfig()
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.AnchorConfig>? Anchors { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("asyncapi")]
+	public object? AsyncApi { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("default")]
+	public bool? Default { get; set; }
+
+	public string? Directory { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.DropdownConfig>? Dropdowns { get; set; }
+
+	public Mintlify.Core.Models.GlobalNavigationConfig? Global { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.GroupConfig>? Groups { get; set; }
+
+	public bool? Hidden { get; set; }
+
+	public string? Href { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.LanguageConfig>? Languages { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("openapi")]
+	public object? OpenApi { get; set; }
+
+	public System.Collections.Generic.List<object>? Pages { get; set; }
+
+	public Mintlify.Core.Models.SdkRefConfig? Sdk { get; set; }
+
+	public System.Collections.Generic.List<Mintlify.Core.Models.TabConfig>? Tabs { get; set; }
+
+	public string? Tag { get; set; }
+
+	public Mintlify.Core.Models.NavThumbnailConfig? Thumbnail { get; set; }
+
+	public string Version { get; set; }
+
+}
+

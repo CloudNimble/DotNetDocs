@@ -1,0 +1,804 @@
+------------------------------------------------------------
+CloudNimble.DotNetDocs.Core.dll
+------------------------------------------------------------
+
+public class CloudNimble.DotNetDocs.Core.AssemblyManager : System.IDisposable
+{
+
+	public AssemblyManager(string assemblyPath, string xmlPath)
+
+	public string AssemblyName { get; init; }
+
+	public string AssemblyPath { get; init; }
+
+	public CloudNimble.DotNetDocs.Core.DocAssembly? Document { get; }
+
+	public System.Collections.Generic.List<System.CodeDom.Compiler.CompilerError> Errors { get; }
+
+	public System.DateTime LastModified { get; }
+
+	public string? XmlPath { get; init; }
+
+	protected virtual void Dispose(bool disposing)
+
+	public void Dispose()
+
+	public System.Threading.Tasks.Task<CloudNimble.DotNetDocs.Core.DocAssembly> DocumentAsync(CloudNimble.DotNetDocs.Core.ProjectContext? projectContext = null)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder
+{
+
+	public DotNetDocsBuilder(Microsoft.Extensions.DependencyInjection.IServiceCollection services)
+
+	public CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder AddEnricher<TEnricher>() where TEnricher : class, CloudNimble.DotNetDocs.Core.IDocEnricher
+
+	public CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder AddRenderer<TRenderer>() where TRenderer : class, CloudNimble.DotNetDocs.Core.IDocRenderer
+
+	public CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder AddTransformer<TTransformer>() where TTransformer : class, CloudNimble.DotNetDocs.Core.IDocTransformer
+
+	public CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder ConfigureContext(System.Action<CloudNimble.DotNetDocs.Core.ProjectContext> configure)
+
+	public CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder UseJsonRenderer(System.Action<CloudNimble.DotNetDocs.Core.Renderers.JsonRendererOptions>? configure = null)
+
+	public CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder UseMarkdownRenderer()
+
+	public CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder UseYamlRenderer()
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Configuration.FileNamingOptions
+{
+
+	public FileNamingOptions()
+
+	public FileNamingOptions(CloudNimble.DotNetDocs.Core.Configuration.NamespaceMode namespaceMode, char namespaceSeparator = '-')
+
+	public CloudNimble.DotNetDocs.Core.Configuration.NamespaceMode NamespaceMode { get; set; }
+
+	[System.ComponentModel.DataAnnotations.MaxLengthAttribute(1)]
+	public char NamespaceSeparator { get; set; }
+
+}
+
+public enum CloudNimble.DotNetDocs.Core.Configuration.NamespaceMode
+{
+
+	File = 0
+
+	Folder = 1
+
+}
+
+public static class CloudNimble.DotNetDocs.Core.Configuration.RendererType
+{
+
+	public const string Json = "Json"
+
+	public const string Markdown = "Markdown"
+
+	public const string Mintlify = "Mintlify"
+
+	public const string Yaml = "Yaml"
+
+}
+
+public enum CloudNimble.DotNetDocs.Core.Configuration.SupportedDocumentationType
+{
+
+	Mintlify = 0
+
+	DocFX = 1
+
+	MkDocs = 2
+
+	Jekyll = 3
+
+	Hugo = 4
+
+	Generic = 5
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocAssembly : CloudNimble.DotNetDocs.Core.DocEntity
+{
+
+	public DocAssembly(Microsoft.CodeAnalysis.IAssemblySymbol symbol)
+
+	public string AssemblyName { get; set; }
+
+	public System.Collections.Generic.List<CloudNimble.DotNetDocs.Core.DocNamespace> Namespaces { get; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	[YamlDotNet.Serialization.YamlIgnoreAttribute]
+	public Microsoft.CodeAnalysis.IAssemblySymbol Symbol { get; }
+
+	public string? Version { get; set; }
+
+}
+
+public static class CloudNimble.DotNetDocs.Core.DocConstants
+{
+
+	public const string BestPracticesFileName = "best-practices.mdz"
+
+	public const string ConsiderationsFileName = "considerations.mdz"
+
+	public const string ExamplesFileName = "examples.mdz"
+
+	public const string PatternsFileName = "patterns.mdz"
+
+	public const string RelatedApisFileName = "related-apis.mdz"
+
+	public const string SummaryFileName = "summary.mdz"
+
+	public const string UsageFileName = "usage.mdz"
+
+}
+
+public abstract class CloudNimble.DotNetDocs.Core.DocEntity
+{
+
+	public static readonly System.Text.Json.JsonSerializerOptions JsonSerializerOptions
+
+	protected DocEntity()
+
+	protected DocEntity(Microsoft.CodeAnalysis.ISymbol? symbol)
+
+	public string? BestPractices { get; set; }
+
+	public string? Considerations { get; set; }
+
+	public string? DisplayName { get; set; }
+
+	public string? Examples { get; set; }
+
+	public System.Collections.Generic.ICollection<CloudNimble.DotNetDocs.Core.DocException>? Exceptions { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	[YamlDotNet.Serialization.YamlIgnoreAttribute]
+	public System.Collections.Generic.List<Microsoft.CodeAnalysis.Accessibility> IncludedMembers { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	[YamlDotNet.Serialization.YamlIgnoreAttribute]
+	public Microsoft.CodeAnalysis.ISymbol? OriginalSymbol { get; protected set; }
+
+	public string? Patterns { get; set; }
+
+	public System.Collections.Generic.ICollection<string>? RelatedApis { get; set; }
+
+	public string? Remarks { get; set; }
+
+	public string? Returns { get; set; }
+
+	public System.Collections.Generic.ICollection<CloudNimble.DotNetDocs.Core.DocReference>? SeeAlso { get; set; }
+
+	public string? Summary { get; set; }
+
+	public System.Collections.Generic.ICollection<CloudNimble.DotNetDocs.Core.DocTypeParameter>? TypeParameters { get; set; }
+
+	public string? Usage { get; set; }
+
+	public string? Value { get; set; }
+
+	public string ToJson()
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocEnum : CloudNimble.DotNetDocs.Core.DocType
+{
+
+	public DocEnum(Microsoft.CodeAnalysis.ITypeSymbol symbol)
+
+	public bool IsFlags { get; set; }
+
+	public CloudNimble.DotNetDocs.Core.DocReference UnderlyingType { get; set; }
+
+	public System.Collections.Generic.List<CloudNimble.DotNetDocs.Core.DocEnumValue> Values { get; }
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocEnumValue : CloudNimble.DotNetDocs.Core.DocEntity
+{
+
+	public DocEnumValue(Microsoft.CodeAnalysis.IFieldSymbol symbol)
+
+	public string Name { get; set; }
+
+	public string? NumericValue { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	[YamlDotNet.Serialization.YamlIgnoreAttribute]
+	public Microsoft.CodeAnalysis.IFieldSymbol? Symbol { get; }
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocException
+{
+
+	public DocException()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("description")]
+	public string? Description { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("type")]
+	public string? Type { get; set; }
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocMember : CloudNimble.DotNetDocs.Core.DocEntity
+{
+
+	[System.ObsoleteAttribute("This constructor is for deserialization only. Use DocMember(ISymbol) instead.", true)]
+	[System.Text.Json.Serialization.JsonConstructorAttribute]
+	protected DocMember()
+
+	public DocMember(Microsoft.CodeAnalysis.ISymbol symbol)
+
+	public Microsoft.CodeAnalysis.Accessibility Accessibility { get; set; }
+
+	public string? DeclaringTypeName { get; set; }
+
+	public string? ExtendedTypeName { get; set; }
+
+	public bool IsAbstract { get; set; }
+
+	public bool IsExtensionMethod { get; set; }
+
+	public bool IsInherited { get; set; }
+
+	public bool IsOverride { get; set; }
+
+	public bool IsVirtual { get; set; }
+
+	public Microsoft.CodeAnalysis.SymbolKind MemberKind { get; set; }
+
+	public Microsoft.CodeAnalysis.MethodKind? MethodKind { get; set; }
+
+	public string Name { get; set; }
+
+	public string? OverriddenMember { get; set; }
+
+	public System.Collections.Generic.List<CloudNimble.DotNetDocs.Core.DocParameter> Parameters { get; init; }
+
+	public CloudNimble.DotNetDocs.Core.DocType? ReturnType { get; set; }
+
+	public string? ReturnTypeName { get; set; }
+
+	public string? Signature { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	[YamlDotNet.Serialization.YamlIgnoreAttribute]
+	public Microsoft.CodeAnalysis.ISymbol Symbol { get; }
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocNamespace : CloudNimble.DotNetDocs.Core.DocEntity
+{
+
+	[System.ObsoleteAttribute("This constructor is for deserialization only. Use DocNamespace(INamespaceSymbol) instead.", true)]
+	[System.Text.Json.Serialization.JsonConstructorAttribute]
+	protected DocNamespace()
+
+	public DocNamespace(Microsoft.CodeAnalysis.INamespaceSymbol symbol)
+
+	public string Name { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	[YamlDotNet.Serialization.YamlIgnoreAttribute]
+	public Microsoft.CodeAnalysis.INamespaceSymbol Symbol { get; }
+
+	public System.Collections.Generic.List<CloudNimble.DotNetDocs.Core.DocType> Types { get; }
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocParameter : CloudNimble.DotNetDocs.Core.DocEntity
+{
+
+	public DocParameter(Microsoft.CodeAnalysis.IParameterSymbol symbol)
+
+	public string? DefaultValue { get; set; }
+
+	public bool HasDefaultValue { get; set; }
+
+	public bool IsOptional { get; set; }
+
+	public bool IsParams { get; set; }
+
+	public string Name { get; set; }
+
+	public CloudNimble.DotNetDocs.Core.DocType? ParameterType { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	[YamlDotNet.Serialization.YamlIgnoreAttribute]
+	public Microsoft.CodeAnalysis.IParameterSymbol Symbol { get; }
+
+	public string? TypeName { get; set; }
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocReference
+{
+
+	public DocReference()
+
+	public DocReference(string rawReference)
+
+	public string? Anchor { get; set; }
+
+	public string? DisplayName { get; set; }
+
+	public bool IsResolved { get; set; }
+
+	public string RawReference { get; set; }
+
+	public CloudNimble.DotNetDocs.Core.ReferenceType ReferenceType { get; set; }
+
+	public string? RelativePath { get; set; }
+
+	public CloudNimble.DotNetDocs.Core.DocEntity? TargetEntity { get; set; }
+
+	public string ToMarkdownLink()
+
+}
+
+public abstract class CloudNimble.DotNetDocs.Core.DocReferenceHandlerBase : CloudNimble.DotNetDocs.Core.IDocReferenceHandler
+{
+
+	protected DocReferenceHandlerBase()
+
+	public abstract CloudNimble.DotNetDocs.Core.Configuration.SupportedDocumentationType DocumentationType { get; }
+
+	protected System.Threading.Tasks.Task CopyDirectoryWithExclusionsAsync(string sourceDir, string destDir, System.Collections.Generic.List<string> exclusionPatterns, bool skipExisting = true)
+
+	protected System.Collections.Generic.List<string> GetExclusionPatternsForDocumentationType(CloudNimble.DotNetDocs.Core.Configuration.SupportedDocumentationType documentationType)
+
+	protected bool MatchesGlobPattern(string path, string pattern)
+
+	public abstract System.Threading.Tasks.Task ProcessAsync(CloudNimble.DotNetDocs.Core.DocumentationReference reference, string documentationRootPath)
+
+	protected bool ShouldExcludeDirectory(string relativePath, System.Collections.Generic.List<string> exclusionPatterns)
+
+	protected bool ShouldExcludeFile(string relativePath, System.Collections.Generic.List<string> exclusionPatterns)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocType : CloudNimble.DotNetDocs.Core.DocEntity
+{
+
+	[System.ObsoleteAttribute("This constructor is for deserialization only. Use DocType(ITypeSymbol) instead.", true)]
+	[System.Text.Json.Serialization.JsonConstructorAttribute]
+	protected DocType()
+
+	public DocType(Microsoft.CodeAnalysis.ITypeSymbol symbol)
+
+	public string? AssemblyName { get; set; }
+
+	public string? BaseType { get; set; }
+
+	public string? FullName { get; set; }
+
+	public bool IsExternalReference { get; set; }
+
+	public System.Collections.Generic.List<CloudNimble.DotNetDocs.Core.DocMember> Members { get; }
+
+	public string Name { get; set; }
+
+	public string? Signature { get; set; }
+
+	[System.Text.Json.Serialization.JsonIgnoreAttribute]
+	[YamlDotNet.Serialization.YamlIgnoreAttribute]
+	public Microsoft.CodeAnalysis.ITypeSymbol Symbol { get; }
+
+	public Microsoft.CodeAnalysis.TypeKind TypeKind { get; set; }
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocTypeParameter
+{
+
+	public DocTypeParameter()
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("description")]
+	public string? Description { get; set; }
+
+	[System.Text.Json.Serialization.JsonPropertyNameAttribute("name")]
+	public string? Name { get; set; }
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocumentationManager : System.IDisposable
+{
+
+	public DocumentationManager(CloudNimble.DotNetDocs.Core.ProjectContext projectContext, System.Collections.Generic.IEnumerable<CloudNimble.DotNetDocs.Core.IDocEnricher>? enrichers = null, System.Collections.Generic.IEnumerable<CloudNimble.DotNetDocs.Core.IDocTransformer>? transformers = null, System.Collections.Generic.IEnumerable<CloudNimble.DotNetDocs.Core.IDocRenderer>? renderers = null, System.Collections.Generic.IEnumerable<CloudNimble.DotNetDocs.Core.IDocReferenceHandler>? referenceHandlers = null)
+
+	public System.Threading.Tasks.Task CreateConceptualFilesAsync(System.Collections.Generic.IEnumerable<(string assemblyPath, string xmlPath)> assemblies)
+
+	public System.Threading.Tasks.Task CreateConceptualFilesAsync(string assemblyPath, string xmlPath)
+
+	public void Dispose()
+
+	public System.Threading.Tasks.Task GeneratePlaceholdersAsync(CloudNimble.DotNetDocs.Core.DocAssembly model)
+
+	public System.Threading.Tasks.Task ProcessAsync(System.Collections.Generic.IEnumerable<(string assemblyPath, string xmlPath)> assemblies)
+
+	public System.Threading.Tasks.Task ProcessAsync(string assemblyPath, string xmlPath)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.DocumentationReference
+{
+
+	public DocumentationReference()
+
+	public DocumentationReference(string projectPath)
+
+	public string DestinationPath { get; set; }
+
+	public string DocumentationRoot { get; set; }
+
+	public CloudNimble.DotNetDocs.Core.Configuration.SupportedDocumentationType DocumentationType { get; set; }
+
+	public string IntegrationType { get; set; }
+
+	public string? Name { get; set; }
+
+	public string NavigationFilePath { get; set; }
+
+	public string ProjectPath { get; set; }
+
+}
+
+public interface CloudNimble.DotNetDocs.Core.IDocEnricher
+{
+
+	System.Threading.Tasks.Task EnrichAsync(CloudNimble.DotNetDocs.Core.DocEntity entity)
+
+}
+
+public interface CloudNimble.DotNetDocs.Core.IDocReferenceHandler
+{
+
+	CloudNimble.DotNetDocs.Core.Configuration.SupportedDocumentationType DocumentationType { get; }
+
+	System.Threading.Tasks.Task ProcessAsync(CloudNimble.DotNetDocs.Core.DocumentationReference reference, string documentationRootPath)
+
+}
+
+public interface CloudNimble.DotNetDocs.Core.IDocRenderer
+{
+
+	System.Threading.Tasks.Task RenderAsync(CloudNimble.DotNetDocs.Core.DocAssembly? model)
+
+	System.Threading.Tasks.Task RenderPlaceholdersAsync(CloudNimble.DotNetDocs.Core.DocAssembly model)
+
+}
+
+public interface CloudNimble.DotNetDocs.Core.IDocTransformer
+{
+
+	System.Threading.Tasks.Task TransformAsync(CloudNimble.DotNetDocs.Core.DocEntity entity)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.MarkdownDocReferenceHandler : CloudNimble.DotNetDocs.Core.DocReferenceHandlerBase
+{
+
+	public MarkdownDocReferenceHandler()
+
+	public override CloudNimble.DotNetDocs.Core.Configuration.SupportedDocumentationType DocumentationType { get; }
+
+	protected virtual System.Threading.Tasks.Task CopyAndRewriteFilesAsync(string sourceDir, string destDir, string destinationPath, CloudNimble.DotNetDocs.Core.Configuration.SupportedDocumentationType documentationType)
+
+	protected bool IsInCodeBlock(int position, System.Collections.Generic.List<(int Start, int End)> codeBlockRanges)
+
+	protected bool IsInsideCodeBlock(string content, int position)
+
+	public override System.Threading.Tasks.Task ProcessAsync(CloudNimble.DotNetDocs.Core.DocumentationReference reference, string documentationRootPath)
+
+	protected virtual System.Threading.Tasks.Task RelocateResourcesAsync(string sourceDir, string documentationRootPath, string destinationPath)
+
+	protected virtual string RewriteMarkdownContent(string content, string destinationPath)
+
+	protected virtual string RewritePath(string originalPath, string destinationPath)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.ProjectContext
+{
+
+	public ProjectContext()
+
+	public ProjectContext(System.Collections.Generic.List<Microsoft.CodeAnalysis.Accessibility>? includedMembers, params string[]? references)
+
+	public string ApiReferencePath { get; set; }
+
+	public bool ConceptualDocsEnabled { get; set; }
+
+	public string ConceptualPath { get; set; }
+
+	public bool CreateExternalTypeReferences { get; set; }
+
+	public System.Collections.Generic.List<CloudNimble.DotNetDocs.Core.DocumentationReference> DocumentationReferences { get; set; }
+
+	public string DocumentationRootPath { get; set; }
+
+	public System.Collections.Generic.HashSet<string> ExcludedTypes { get; set; }
+
+	public CloudNimble.DotNetDocs.Core.Configuration.FileNamingOptions FileNamingOptions { get; set; }
+
+	public bool HasMintlifyTemplate { get; set; }
+
+	public bool IncludeFields { get; set; }
+
+	public bool IncludeSystemObjectInheritance { get; set; }
+
+	public System.Collections.Generic.List<Microsoft.CodeAnalysis.Accessibility> IncludedMembers { get; set; }
+
+	public System.Collections.Generic.List<string> References { get; set; }
+
+	public bool ShowPlaceholders { get; set; }
+
+	public void EnsureOutputDirectoryStructure(CloudNimble.DotNetDocs.Core.DocAssembly assemblyModel, string outputPath)
+
+	public string GetConceptualMemberPath(string? namespaceName, string typeName, string memberName)
+
+	public string GetConceptualNamespacePath(string? namespaceName)
+
+	public string GetConceptualTypePath(string? namespaceName, string typeName)
+
+	public string GetFullConceptualPath()
+
+	public string GetNamespaceFolderPath(string namespaceName)
+
+	public string GetNamespacePagePath(string? namespaceName)
+
+	public string GetSafeNamespaceName(Microsoft.CodeAnalysis.INamespaceSymbol namespaceSymbol)
+
+	public string GetTypeFilePath(string fullyQualifiedTypeName, string extension)
+
+	public string GetTypePagePath(string? namespaceName, string typeName)
+
+	public bool IsTypeExcluded(string fullyQualifiedTypeName)
+
+}
+
+public enum CloudNimble.DotNetDocs.Core.ReferenceType
+{
+
+	Unknown = 0
+
+	Type = 1
+
+	Field = 2
+
+	Property = 3
+
+	Method = 4
+
+	Event = 5
+
+	Namespace = 6
+
+	External = 7
+
+	Framework = 8
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Renderers.JsonRenderer : CloudNimble.DotNetDocs.Core.Renderers.RendererBase, CloudNimble.DotNetDocs.Core.IDocRenderer
+{
+
+	public JsonRenderer(CloudNimble.DotNetDocs.Core.ProjectContext? context = null, CloudNimble.DotNetDocs.Core.Renderers.JsonRendererOptions? options = null)
+
+	public System.Threading.Tasks.Task RenderAsync(CloudNimble.DotNetDocs.Core.DocAssembly? model)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Renderers.JsonRendererOptions
+{
+
+	public JsonRendererOptions()
+
+	public System.Text.Json.JsonSerializerOptions SerializerOptions { get; set; }
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Renderers.MarkdownRenderer : CloudNimble.DotNetDocs.Core.Renderers.MarkdownRendererBase, CloudNimble.DotNetDocs.Core.IDocRenderer
+{
+
+	public MarkdownRenderer(CloudNimble.DotNetDocs.Core.ProjectContext? context = null)
+
+	public System.Threading.Tasks.Task RenderAsync(CloudNimble.DotNetDocs.Core.DocAssembly? model)
+
+}
+
+public abstract class CloudNimble.DotNetDocs.Core.Renderers.MarkdownRendererBase : CloudNimble.DotNetDocs.Core.Renderers.RendererBase
+{
+
+	protected const string BestPracticesHeader = "## Best Practices"
+
+	protected const string ConsiderationsHeader = "## Considerations"
+
+	protected const string ExamplesHeader = "## Examples"
+
+	protected const string PatternsHeader = "## Patterns"
+
+	protected const string RemarksHeader = "## Remarks"
+
+	protected const string SummaryHeader = "## Summary"
+
+	protected const string UsageHeader = "## Usage"
+
+	public MarkdownRendererBase(CloudNimble.DotNetDocs.Core.ProjectContext? context = null)
+
+	protected static string? GetHeaderText(string? content, string headerText)
+
+}
+
+public abstract class CloudNimble.DotNetDocs.Core.Renderers.RendererBase
+{
+
+	protected RendererBase(CloudNimble.DotNetDocs.Core.ProjectContext? context = null, bool enabled = true)
+
+	protected CloudNimble.DotNetDocs.Core.ProjectContext Context { get; }
+
+	public bool Enabled { get; set; }
+
+	protected CloudNimble.DotNetDocs.Core.Configuration.FileNamingOptions FileNamingOptions { get; }
+
+	protected static string EscapeXmlTagsInString(string? stringToEscape)
+
+	public string GetNamespaceFileName(CloudNimble.DotNetDocs.Core.DocNamespace ns, string extension)
+
+	protected string GetNamespaceFilePath(CloudNimble.DotNetDocs.Core.DocNamespace ns, string outputPath, string extension)
+
+	protected string GetNamespaceLink(CloudNimble.DotNetDocs.Core.DocNamespace ns, string extension, bool omitIndexFile = false)
+
+	public string GetSafeNamespaceName(CloudNimble.DotNetDocs.Core.DocNamespace ns)
+
+	protected string GetSafeTypeName(CloudNimble.DotNetDocs.Core.DocType type)
+
+	protected string GetTypeFilePath(CloudNimble.DotNetDocs.Core.DocType type, CloudNimble.DotNetDocs.Core.DocNamespace ns, string outputPath, string extension)
+
+	public virtual System.Threading.Tasks.Task RenderPlaceholdersAsync(CloudNimble.DotNetDocs.Core.DocAssembly model)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Renderers.YamlConverters.AccessibilityTypeConverter : YamlDotNet.Serialization.IYamlTypeConverter
+{
+
+	public AccessibilityTypeConverter()
+
+	public bool Accepts(System.Type type)
+
+	public object? ReadYaml(YamlDotNet.Core.IParser parser, System.Type type, YamlDotNet.Serialization.ObjectDeserializer rootDeserializer)
+
+	public void WriteYaml(YamlDotNet.Core.IEmitter emitter, object? value, System.Type type, YamlDotNet.Serialization.ObjectSerializer serializer)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Renderers.YamlConverters.SymbolKindTypeConverter : YamlDotNet.Serialization.IYamlTypeConverter
+{
+
+	public SymbolKindTypeConverter()
+
+	public bool Accepts(System.Type type)
+
+	public object? ReadYaml(YamlDotNet.Core.IParser parser, System.Type type, YamlDotNet.Serialization.ObjectDeserializer rootDeserializer)
+
+	public void WriteYaml(YamlDotNet.Core.IEmitter emitter, object? value, System.Type type, YamlDotNet.Serialization.ObjectSerializer serializer)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Renderers.YamlConverters.SymbolTypeConverter : YamlDotNet.Serialization.IYamlTypeConverter
+{
+
+	public SymbolTypeConverter()
+
+	public bool Accepts(System.Type type)
+
+	public object? ReadYaml(YamlDotNet.Core.IParser parser, System.Type type, YamlDotNet.Serialization.ObjectDeserializer rootDeserializer)
+
+	public void WriteYaml(YamlDotNet.Core.IEmitter emitter, object? value, System.Type type, YamlDotNet.Serialization.ObjectSerializer serializer)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Renderers.YamlConverters.TypeKindTypeConverter : YamlDotNet.Serialization.IYamlTypeConverter
+{
+
+	public TypeKindTypeConverter()
+
+	public bool Accepts(System.Type type)
+
+	public object? ReadYaml(YamlDotNet.Core.IParser parser, System.Type type, YamlDotNet.Serialization.ObjectDeserializer rootDeserializer)
+
+	public void WriteYaml(YamlDotNet.Core.IEmitter emitter, object? value, System.Type type, YamlDotNet.Serialization.ObjectSerializer serializer)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Renderers.YamlRenderer : CloudNimble.DotNetDocs.Core.Renderers.RendererBase, CloudNimble.DotNetDocs.Core.IDocRenderer
+{
+
+	public YamlRenderer(CloudNimble.DotNetDocs.Core.ProjectContext? context = null)
+
+	public System.Threading.Tasks.Task RenderAsync(CloudNimble.DotNetDocs.Core.DocAssembly? model)
+
+}
+
+public class CloudNimble.DotNetDocs.Core.Transformers.MarkdownXmlTransformer : CloudNimble.DotNetDocs.Core.Transformers.XmlTransformerBase
+{
+
+	public MarkdownXmlTransformer(CloudNimble.DotNetDocs.Core.ProjectContext projectContext)
+
+	protected virtual string ConvertCodeTags(string text)
+
+	protected virtual string ConvertFormattingTags(string text)
+
+	protected virtual string ConvertLists(string text)
+
+	protected virtual string ConvertReferenceParams(string text)
+
+	protected virtual string ConvertSeeReferences(string text)
+
+	protected override string ConvertXml(string text, bool skipEscaping)
+
+	protected virtual string EscapeRemainingXmlTags(string text)
+
+}
+
+public abstract class CloudNimble.DotNetDocs.Core.Transformers.XmlTransformerBase : CloudNimble.DotNetDocs.Core.IDocTransformer
+{
+
+	protected XmlTransformerBase(CloudNimble.DotNetDocs.Core.ProjectContext projectContext)
+
+	protected string CurrentPath { get; }
+
+	protected CloudNimble.DotNetDocs.Core.ProjectContext ProjectContext { get; }
+
+	protected virtual string? ConvertText(string? text, bool skipEscaping = false)
+
+	protected abstract string ConvertXml(string text, bool skipEscaping)
+
+	protected virtual string? GetLanguageKeywordUrl(string keyword)
+
+	protected internal virtual string GetRelativePath(string fromPath, string toPath)
+
+	protected internal static string RemoveCommonIndentation(string code)
+
+	protected internal CloudNimble.DotNetDocs.Core.DocReference ResolveReference(string rawReference, string currentPath)
+
+	protected internal System.Collections.Generic.ICollection<CloudNimble.DotNetDocs.Core.DocReference> ResolveReferences(System.Collections.Generic.IEnumerable<string> rawReferences, string currentPath)
+
+	public System.Threading.Tasks.Task TransformAsync(CloudNimble.DotNetDocs.Core.DocEntity entity)
+
+	protected virtual System.Threading.Tasks.Task TransformEntityRecursive(CloudNimble.DotNetDocs.Core.DocEntity entity)
+
+	protected virtual void UpdateCurrentPath(CloudNimble.DotNetDocs.Core.DocEntity entity)
+
+}
+
+public static class Microsoft.Extensions.DependencyInjection.DotNetDocsCore_IServiceCollectionExtensions
+{
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDocEnricher<TEnricher>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TEnricher : class, CloudNimble.DotNetDocs.Core.IDocEnricher
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDocRenderer<TRenderer>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TRenderer : class, CloudNimble.DotNetDocs.Core.IDocRenderer
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDocTransformer<TTransformer>(this Microsoft.Extensions.DependencyInjection.IServiceCollection services) where TTransformer : class, CloudNimble.DotNetDocs.Core.IDocTransformer
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDotNetDocs(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<CloudNimble.DotNetDocs.Core.ProjectContext>? configureContext = null)
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDotNetDocsCore(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<CloudNimble.DotNetDocs.Core.ProjectContext>? configureContext = null)
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddDotNetDocsPipeline(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<CloudNimble.DotNetDocs.Core.Configuration.DotNetDocsBuilder> configurePipeline)
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddJsonRenderer(this Microsoft.Extensions.DependencyInjection.IServiceCollection services, System.Action<CloudNimble.DotNetDocs.Core.Renderers.JsonRendererOptions>? configureOptions = null)
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddMarkdownRenderer(this Microsoft.Extensions.DependencyInjection.IServiceCollection services)
+
+	public static Microsoft.Extensions.DependencyInjection.IServiceCollection AddYamlRenderer(this Microsoft.Extensions.DependencyInjection.IServiceCollection services)
+
+}
+

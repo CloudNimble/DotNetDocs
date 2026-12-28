@@ -28,7 +28,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
     /// </summary>
     [TestClass]
     [DoNotParallelize]
-    public class MintlifyRendererTests : DotNetDocsTestBase
+    public partial class MintlifyRendererTests : DotNetDocsTestBase
     {
 
         #region Fields
@@ -626,7 +626,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
                 var assemblyPath = typeof(SampleClass).Assembly.Location;
                 var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
                 using var manager = new AssemblyManager(assemblyPath, xmlPath);
-                var projectContext = new ProjectContext(BaselinePermutations.GetIncludedMembers(includeInternals))
+                var projectContext = new ProjectContext(BaselineHelper.Members(includeInternals))
                 {
                     ShowPlaceholders = false,
                     FileNamingOptions = new FileNamingOptions(NamespaceMode.Folder),
@@ -663,7 +663,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
                 File.Exists(Path.Combine(basicScenariosDir, "SimpleClass.mdx")).Should().BeTrue();
 
                 // Compare every rendered file with the FolderMode baselines, reporting all differences at once
-                BaselineAssert.DirectoryMatches(Path.Combine(projectPath, "Baselines", framework, "MintlifyRenderer", BaselinePermutations.GetName("FolderMode", includeInternals)), testOutputPath);
+                BaselineAssert.DirectoryMatches("MintlifyRenderer", NamespaceMode.Folder, includeInternals, testOutputPath);
             }
             finally
             {
@@ -1873,39 +1873,28 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
         #region Baseline Generation
 
         /// <summary>
-        /// Generates FolderMode baseline files for the MintlifyRenderer, once for public members and once for public and internal
-        /// members.
-        /// This method is marked with [BreakdanceManifestGenerator] and is called by the Breakdance tool
-        /// to generate baseline files for comparison in unit tests.
+        /// Writes the MintlifyRenderer FolderMode baselines for the current target framework.
         /// </summary>
-        /// <param name="projectPath">The root path of the test project where baselines will be stored.</param>
+        /// <param name="projectPath">The test project folder, supplied by Breakdance.</param>
+        /// <param name="tfm">The target framework being generated, supplied by Breakdance.</param>
         /// <remarks>
-        /// This method uses Dependency Injection to get the ProjectContext and MintlifyRenderer instances.
-        /// It modifies the context properties to configure the output location, file naming options, and documented members,
-        /// then uses the renderer from DI (which ensures all dependencies are properly injected,
-        /// including MintlifyRendererOptions and DocsJsonManager).
-        ///
-        /// Only FolderMode is generated because Mintlify does not support FileMode.
-        ///
-        /// The baseline generation intentionally does NOT use DocumentationManager.ProcessAsync because
-        /// these are unit test baselines for the renderer itself, not integration test baselines.
-        /// The renderer should be tested in isolation without transformers applied.
+        /// Only FolderMode is generated because Mintlify does not support FileMode. The renderer is tested in isolation
+        /// without transformers.
         /// </remarks>
-        //[TestMethod]
-        //[DataRow(projectPath)]
-        [BreakdanceBaseline]
-        public async Task GenerateMintlifyBaselines(string projectPath)
+        [BreakdanceBaseline(PerTfm = true)]
+        public async Task GenerateMintlifyBaselines(string projectPath, string tfm)
         {
             foreach (var includeInternals in new[] { false, true })
             {
-                await GenerateFolderModeBaselinesAsync(projectPath, includeInternals);
+                await GenerateFolderModeBaselinesAsync(projectPath, tfm, includeInternals);
             }
         }
 
         /// <summary>
         /// Generates the MintlifyRenderer FolderMode baseline files for one member visibility.
         /// </summary>
-        /// <param name="projectPath">The root path of the test project where baselines will be stored.</param>
+        /// <param name="projectPath">The test project folder, supplied by Breakdance.</param>
+        /// <param name="tfm">The target framework being generated, supplied by Breakdance.</param>
         /// <param name="includeInternals">Whether internal members are documented along with public ones.</param>
         /// <remarks>
         /// This method:
@@ -1916,9 +1905,9 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
         /// 4. Uses AssemblyManager directly (not DocumentationManager) to generate documentation
         ///    without transformers, as these are unit test baselines for the renderer alone
         /// </remarks>
-        private async Task GenerateFolderModeBaselinesAsync(string projectPath, bool includeInternals)
+        private async Task GenerateFolderModeBaselinesAsync(string projectPath, string tfm, bool includeInternals)
         {
-            var baselinesDir = Path.Combine(projectPath, "Baselines", framework, "MintlifyRenderer", BaselinePermutations.GetName("FolderMode", includeInternals));
+            var baselinesDir = BaselineHelper.WriteFolder(projectPath, tfm, "MintlifyRenderer", NamespaceMode.Folder, includeInternals);
             if (Directory.Exists(baselinesDir))
             {
                 Directory.Delete(baselinesDir, true);
@@ -1932,7 +1921,7 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             context.FileNamingOptions = new FileNamingOptions(NamespaceMode.Folder, '-');
             context.DocumentationRootPath = baselinesDir;
             context.ApiReferencePath = string.Empty;
-            context.IncludedMembers = BaselinePermutations.GetIncludedMembers(includeInternals);
+            context.IncludedMembers = BaselineHelper.Members(includeInternals);
 
             // Get renderer from DI to ensure all dependencies are properly injected
             var renderer = scope.ServiceProvider.GetServices<IDocRenderer>().OfType<MintlifyRenderer>().Single();

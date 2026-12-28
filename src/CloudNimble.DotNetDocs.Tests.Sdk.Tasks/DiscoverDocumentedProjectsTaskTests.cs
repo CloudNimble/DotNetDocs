@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using CloudNimble.DotNetDocs.Sdk.Tasks;
 using CloudNimble.DotNetDocs.Tests.Shared;
 using FluentAssertions;
@@ -9,7 +10,7 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
 {
 
     /// <summary>
-    /// Tests for the DiscoverDocumentedProjectsTask class, focusing on project discovery and filtering logic.
+    /// Tests for <see cref="DiscoverDocumentedProjectsTask"/>: solution parsing, property filtering, and exclude patterns.
     /// </summary>
     [TestClass]
     public class DiscoverDocumentedProjectsTaskTests : DotNetDocsTestBase
@@ -28,13 +29,11 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
         public void TestInitialize()
         {
             TestSetup();
-            _task = new DiscoverDocumentedProjectsTask();
+            _task = new DiscoverDocumentedProjectsTask
+            {
+                BuildEngine = new TestBuildEngine()
+            };
 
-            // Set up a minimal build engine to avoid logging errors
-            var buildEngine = new TestBuildEngine();
-            _task.BuildEngine = buildEngine;
-
-            // Create a temporary directory for test files
             _tempDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString());
             Directory.CreateDirectory(_tempDirectory);
         }
@@ -42,7 +41,6 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
         [TestCleanup]
         public void TestCleanup()
         {
-            // Clean up temporary files
             if (Directory.Exists(_tempDirectory))
             {
                 Directory.Delete(_tempDirectory, true);
@@ -53,145 +51,292 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
 
         #endregion
 
-        #region Project Discovery Tests
+        #region Solution Parsing Tests
 
-        /// <summary>
-        /// Tests that DiscoverProjectFiles finds all project types.
-        /// </summary>
         [TestMethod]
-        public void DiscoverProjectFiles_WithValidDirectory_FindsAllProjectTypes()
+        public void GetProjectsFromSolution_WithSln_ReturnsProjectsListedInSolution()
         {
-            // Create test project files
-            File.WriteAllText(Path.Combine(_tempDirectory, "Test1.csproj"), "<Project />");
-            File.WriteAllText(Path.Combine(_tempDirectory, "Test2.vbproj"), "<Project />");
-            File.WriteAllText(Path.Combine(_tempDirectory, "Test3.fsproj"), "<Project />");
-            File.WriteAllText(Path.Combine(_tempDirectory, "NotProject.txt"), "text file");
+            var lib = WriteEvaluatableProject("Lib", isPackable: true);
+            WriteEvaluatableProject("Orphan", isPackable: true);
+            var solutionPath = WriteSln(("Lib", lib));
 
-            var result = _task.DiscoverProjectFiles(_tempDirectory, null);
+            var result = _task.GetProjectsFromSolution(solutionPath);
 
-            result.Should().HaveCount(3);
-            result.Should().Contain(p => p.EndsWith("Test1.csproj"));
-            result.Should().Contain(p => p.EndsWith("Test2.vbproj"));
-            result.Should().Contain(p => p.EndsWith("Test3.fsproj"));
+            result.Should().ContainSingle()
+                .Which.Should().Be(Path.GetFullPath(lib));
         }
 
-        /// <summary>
-        /// Tests that DiscoverProjectFiles excludes projects based on patterns.
-        /// </summary>
         [TestMethod]
-        public void DiscoverProjectFiles_WithExcludePatterns_ExcludesMatchingProjects()
+        public void GetProjectsFromSolution_WithSlnx_ReturnsProjectsListedInSolution()
         {
-            // Create test project files
-            File.WriteAllText(Path.Combine(_tempDirectory, "MyProject.csproj"), "<Project />");
-            File.WriteAllText(Path.Combine(_tempDirectory, "MyProject.Tests.csproj"), "<Project />");
-            File.WriteAllText(Path.Combine(_tempDirectory, "MyProject.IntegrationTests.csproj"), "<Project />");
+            var lib = WriteEvaluatableProject("Lib", isPackable: true);
+            WriteEvaluatableProject("Orphan", isPackable: true);
+            var solutionPath = WriteSlnx(("Lib", lib));
 
-            var excludePatterns = new[] { "Tests", "IntegrationTests" };
-            var result = _task.DiscoverProjectFiles(_tempDirectory, excludePatterns);
+            var result = _task.GetProjectsFromSolution(solutionPath);
 
-            result.Should().ContainSingle();
-            result.Should().Contain(p => p.EndsWith("MyProject.csproj"));
+            result.Should().ContainSingle()
+                .Which.Should().Be(Path.GetFullPath(lib));
         }
 
-        /// <summary>
-        /// Tests that DiscoverProjectFiles finds projects in subdirectories.
-        /// </summary>
         [TestMethod]
-        public void DiscoverProjectFiles_WithSubdirectories_FindsProjectsRecursively()
+        public void GetProjectsFromSolution_DoesNotReturnProjectsOnDiskThatAreNotInTheSolution()
         {
-            // Create subdirectory and project
-            var subDir = Path.Combine(_tempDirectory, "SubFolder");
-            Directory.CreateDirectory(subDir);
-            File.WriteAllText(Path.Combine(subDir, "SubProject.csproj"), "<Project />");
-            File.WriteAllText(Path.Combine(_tempDirectory, "RootProject.csproj"), "<Project />");
+            var lib = WriteEvaluatableProject("Lib", isPackable: true);
+            var nestedDir = Path.Combine(_tempDirectory, "nested");
+            Directory.CreateDirectory(nestedDir);
+            File.WriteAllText(Path.Combine(nestedDir, "Planted.csproj"), MinimalProjectXml(isPackable: true));
+            var solutionPath = WriteSln(("Lib", lib));
 
-            var result = _task.DiscoverProjectFiles(_tempDirectory, null);
+            var result = _task.GetProjectsFromSolution(solutionPath);
 
-            result.Should().HaveCount(2);
-            result.Should().Contain(p => p.EndsWith("RootProject.csproj"));
-            result.Should().Contain(p => p.EndsWith("SubProject.csproj"));
+            result.Should().ContainSingle()
+                .Which.Should().Be(Path.GetFullPath(lib));
+        }
+
+        [TestMethod]
+        public void GetProjectsFromSolution_SkipsDocsprojAndSharedProjects()
+        {
+            var lib = WriteEvaluatableProject("Lib", isPackable: true);
+            var docs = Path.Combine(_tempDirectory, "Site.docsproj");
+            File.WriteAllText(docs, "<Project />");
+            var shared = Path.Combine(_tempDirectory, "Shared.shproj");
+            File.WriteAllText(shared, "<Project />");
+            var solutionPath = WriteSln(("Lib", lib), ("Site", docs), ("Shared", shared));
+
+            var result = _task.GetProjectsFromSolution(solutionPath);
+
+            result.Should().ContainSingle()
+                .Which.Should().Be(Path.GetFullPath(lib));
+        }
+
+        [TestMethod]
+        public void GetProjectsFromSolution_IncludesGsprojAndOtherMsBuildLanguages()
+        {
+            var csharp = WriteEvaluatableProject("Lib", isPackable: true);
+            var gsharp = WriteEvaluatableProject("Lib.GSharp", isPackable: true, extension: ".gsproj");
+            var solutionPath = WriteSln(("Lib", csharp), ("Lib.GSharp", gsharp));
+
+            var result = _task.GetProjectsFromSolution(solutionPath);
+
+            result.Should().BeEquivalentTo(Path.GetFullPath(csharp), Path.GetFullPath(gsharp));
+        }
+
+        [TestMethod]
+        public void GetProjectsFromSolution_WithSlnx_IncludesGsproj()
+        {
+            var gsharp = WriteEvaluatableProject("Lib.GSharp", isPackable: true, extension: ".gsproj");
+            var relative = Path.GetRelativePath(_tempDirectory, gsharp).Replace('\\', '/');
+            var solutionPath = Path.Combine(_tempDirectory, "App.slnx");
+            File.WriteAllText(solutionPath, $"""
+                <Solution>
+                  <Project Path="{relative}" Type="C#" />
+                </Solution>
+                """);
+
+            var result = _task.GetProjectsFromSolution(solutionPath);
+
+            result.Should().ContainSingle()
+                .Which.Should().Be(Path.GetFullPath(gsharp));
+        }
+
+        [TestMethod]
+        public void GetProjectsFromSolution_WithSlnf_ReturnsOnlyProjectsInTheFilter()
+        {
+            var lib = WriteEvaluatableProject("Lib", isPackable: true);
+            var extra = WriteEvaluatableProject("Extra", isPackable: true);
+            var slnPath = WriteSln(("Lib", lib), ("Extra", extra));
+            var slnfPath = Path.Combine(_tempDirectory, "Filter.slnf");
+            var libRelative = Path.GetRelativePath(_tempDirectory, lib).Replace('\\', '/');
+            File.WriteAllText(slnfPath, $$"""
+                {
+                  "solution": {
+                    "path": "{{Path.GetFileName(slnPath)}}",
+                    "projects": [ "{{libRelative}}" ]
+                  }
+                }
+                """);
+
+            var result = _task.GetProjectsFromSolution(slnfPath);
+
+            result.Should().ContainSingle()
+                .Which.Should().Be(Path.GetFullPath(lib));
+        }
+
+        [TestMethod]
+        public void FindSolutionFile_PrefersSlnxInProjectDirectory()
+        {
+            File.WriteAllText(Path.Combine(_tempDirectory, "App.sln"), "Microsoft Visual Studio Solution File, Format Version 12.00\r\n");
+            var slnx = Path.Combine(_tempDirectory, "App.slnx");
+            File.WriteAllText(slnx, "<Solution></Solution>");
+
+            var result = DiscoverDocumentedProjectsTask.FindSolutionFile(_tempDirectory);
+
+            result.Should().Be(Path.GetFullPath(slnx));
+        }
+
+        [TestMethod]
+        public void FindSolutionFile_LooksInParentWhenProjectDirectoryHasNone()
+        {
+            var slnx = Path.Combine(_tempDirectory, "App.slnx");
+            File.WriteAllText(slnx, "<Solution></Solution>");
+            var projectDir = Path.Combine(_tempDirectory, "docs");
+            Directory.CreateDirectory(projectDir);
+
+            var result = DiscoverDocumentedProjectsTask.FindSolutionFile(projectDir);
+
+            result.Should().Be(Path.GetFullPath(slnx));
+        }
+
+        [TestMethod]
+        public void FindSolutionFile_ReturnsNullWhenNoSolutionExists()
+        {
+            DiscoverDocumentedProjectsTask.FindSolutionFile(_tempDirectory).Should().BeNull();
+        }
+
+        [TestMethod]
+        public void Execute_WithNoSolutionPathAndNoNearbySolution_ReturnsEmpty()
+        {
+            _task.ProjectDirectory = _tempDirectory;
+
+            _task.Execute().Should().BeTrue();
+            _task.DocumentedProjects.Should().BeEmpty();
+        }
+
+        [TestMethod]
+        public void Execute_WithSolution_DoesNotIncludeOffSolutionProjects()
+        {
+            var lib = WriteEvaluatableProject("Lib", isPackable: true);
+            WriteEvaluatableProject("Orphan", isPackable: true);
+            _task.SolutionPath = WriteSln(("Lib", lib));
+
+            _task.Execute().Should().BeTrue();
+
+            _task.DocumentedProjects.Should().ContainSingle()
+                .Which.ItemSpec.Should().Be(Path.GetFullPath(lib));
+        }
+
+        [TestMethod]
+        public void Execute_SkipsNonPackableAndTestAndExcludedProjects()
+        {
+            var lib = WriteEvaluatableProject("Lib", isPackable: true);
+            var tests = WriteEvaluatableProject("Lib.Tests", isPackable: true, isTestProject: true);
+            var tools = WriteEvaluatableProject("Tools", isPackable: false);
+            var skipped = WriteEvaluatableProject("Skipped", isPackable: true, excludeFromDocumentation: true);
+            _task.SolutionPath = WriteSln(
+                ("Lib", lib),
+                ("Lib.Tests", tests),
+                ("Tools", tools),
+                ("Skipped", skipped));
+
+            _task.Execute().Should().BeTrue();
+
+            _task.DocumentedProjects.Should().ContainSingle()
+                .Which.ItemSpec.Should().Be(Path.GetFullPath(lib));
+        }
+
+        [TestMethod]
+        public void Execute_AppliesExcludePatternsToSolutionProjects()
+        {
+            var lib = WriteEvaluatableProject("Lib", isPackable: true);
+            var sdk = WriteEvaluatableProject("Lib.Sdk", isPackable: true);
+            _task.SolutionPath = WriteSln(("Lib", lib), ("Lib.Sdk", sdk));
+            _task.ExcludePatterns = ["Sdk"];
+
+            _task.Execute().Should().BeTrue();
+
+            _task.DocumentedProjects.Should().ContainSingle()
+                .Which.ItemSpec.Should().Be(Path.GetFullPath(lib));
+        }
+
+        [TestMethod]
+        public void GetProjectsFromSolution_WithNullSolutionPath_ThrowsArgumentException()
+        {
+            var action = () => _task.GetProjectsFromSolution(null!);
+
+            action.Should().Throw<ArgumentException>();
+        }
+
+        [TestMethod]
+        public void GetProjectsFromSolution_WithWhitespaceSolutionPath_ThrowsArgumentException()
+        {
+            var action = () => _task.GetProjectsFromSolution("   ");
+
+            action.Should().Throw<ArgumentException>();
+        }
+
+        [TestMethod]
+        public void FindSolutionFile_WithNullProjectDirectory_ThrowsArgumentException()
+        {
+            var action = () => DiscoverDocumentedProjectsTask.FindSolutionFile(null!);
+
+            action.Should().Throw<ArgumentException>();
         }
 
         #endregion
 
         #region Project Filtering Tests
 
-        /// <summary>
-        /// Tests that ShouldIncludeProject returns true when no exclude patterns are provided.
-        /// </summary>
         [TestMethod]
         public void ShouldIncludeProject_WithNoExcludePatterns_ReturnsTrue()
         {
             var projectPath = Path.Combine(_tempDirectory, "TestProject.csproj");
 
-            var result = _task.ShouldIncludeProject(projectPath, null);
-
-            result.Should().BeTrue();
+            _task.ShouldIncludeProject(projectPath, null).Should().BeTrue();
         }
 
-        /// <summary>
-        /// Tests that ShouldIncludeProject returns true when project doesn't match exclude patterns.
-        /// </summary>
         [TestMethod]
         public void ShouldIncludeProject_WithNonMatchingPatterns_ReturnsTrue()
         {
             var projectPath = Path.Combine(_tempDirectory, "MyProject.csproj");
-            var excludePatterns = new[] { "Tests", "Samples" };
 
-            var result = _task.ShouldIncludeProject(projectPath, excludePatterns);
-
-            result.Should().BeTrue();
+            _task.ShouldIncludeProject(projectPath, ["Tests", "Samples"]).Should().BeTrue();
         }
 
-        /// <summary>
-        /// Tests that ShouldIncludeProject returns false when project matches exclude patterns.
-        /// </summary>
         [TestMethod]
         public void ShouldIncludeProject_WithMatchingPattern_ReturnsFalse()
         {
             var projectPath = Path.Combine(_tempDirectory, "MyProject.Tests.csproj");
-            var excludePatterns = new[] { "Tests", "Samples" };
 
-            var result = _task.ShouldIncludeProject(projectPath, excludePatterns);
-
-            result.Should().BeFalse();
+            _task.ShouldIncludeProject(projectPath, ["Tests", "Samples"]).Should().BeFalse();
         }
 
-        /// <summary>
-        /// Tests that ShouldIncludeProject matching is case insensitive.
-        /// </summary>
         [TestMethod]
         public void ShouldIncludeProject_WithCaseInsensitiveMatch_ReturnsFalse()
         {
             var projectPath = Path.Combine(_tempDirectory, "MyProject.TESTS.csproj");
-            var excludePatterns = new[] { "tests" };
 
-            var result = _task.ShouldIncludeProject(projectPath, excludePatterns);
-
-            result.Should().BeFalse();
+            _task.ShouldIncludeProject(projectPath, ["tests"]).Should().BeFalse();
         }
 
-        /// <summary>
-        /// Tests that ShouldIncludeProject handles wildcard patterns correctly.
-        /// </summary>
         [TestMethod]
         public void ShouldIncludeProject_WithWildcardPattern_HandlesCorrectly()
         {
             var projectPath = Path.Combine(_tempDirectory, "MyProject.Tests.csproj");
-            var excludePatterns = new[] { "*Tests*" };
 
-            var result = _task.ShouldIncludeProject(projectPath, excludePatterns);
+            _task.ShouldIncludeProject(projectPath, ["*Tests*"]).Should().BeFalse();
+        }
 
-            result.Should().BeFalse();
+        [TestMethod]
+        public void ShouldIncludeProject_WithNullProjectPath_ThrowsArgumentException()
+        {
+            var action = () => _task.ShouldIncludeProject(null!, null);
+
+            action.Should().Throw<ArgumentException>();
+        }
+
+        [TestMethod]
+        public void ShouldIncludeProject_WithWhitespaceProjectPath_ThrowsArgumentException()
+        {
+            var action = () => _task.ShouldIncludeProject("   ", null);
+
+            action.Should().Throw<ArgumentException>();
         }
 
         #endregion
 
         #region Properties Tests
 
-        /// <summary>
-        /// Tests that _propertiesToEvaluate contains the expected properties and values.
-        /// </summary>
         [TestMethod]
         public void PropertiesToEvaluate_ContainsExpectedProperties()
         {
@@ -203,24 +348,6 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
                 .WhoseValue.Should().BeFalse();
         }
 
-        /// <summary>
-        /// Tests that properties can be modified for testing scenarios.
-        /// </summary>
-        [TestMethod]
-        public void PropertiesToEvaluate_CanBeModified()
-        {
-            _task._propertiesToEvaluate["IsTestProject"] = true;
-            _task._propertiesToEvaluate.Should().ContainKey("IsTestProject")
-                .WhoseValue.Should().BeTrue();
-        }
-
-        #endregion
-
-        #region Task Property Tests
-
-        /// <summary>
-        /// Tests that task properties have correct default values.
-        /// </summary>
         [TestMethod]
         public void TaskProperties_HaveCorrectDefaults()
         {
@@ -229,18 +356,17 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
             _task.DocumentedProjects.Should().BeEmpty();
         }
 
-        /// <summary>
-        /// Tests that task properties can be set.
-        /// </summary>
         [TestMethod]
         public void TaskProperties_CanBeSet()
         {
-            _task.SolutionDir = "C:\\TestSolution";
+            _task.SolutionPath = "C:\\Test\\App.slnx";
+            _task.ProjectDirectory = "C:\\Test\\docs";
             _task.Configuration = "Debug";
             _task.TargetFramework = "net11.0";
-            _task.ExcludePatterns = new[] { "Tests" };
+            _task.ExcludePatterns = ["Tests"];
 
-            _task.SolutionDir.Should().Be("C:\\TestSolution");
+            _task.SolutionPath.Should().Be("C:\\Test\\App.slnx");
+            _task.ProjectDirectory.Should().Be("C:\\Test\\docs");
             _task.Configuration.Should().Be("Debug");
             _task.TargetFramework.Should().Be("net11.0");
             _task.ExcludePatterns.Should().ContainSingle("Tests");
@@ -248,54 +374,64 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
 
         #endregion
 
-        #region Argument Validation Tests
+        #region Private Methods
 
-        /// <summary>
-        /// Tests that DiscoverProjectFiles throws ArgumentException for null or whitespace solution directory.
-        /// </summary>
-        [TestMethod]
-        public void DiscoverProjectFiles_WithNullSolutionDir_ThrowsArgumentException()
+        private static string MinimalProjectXml(bool isPackable, bool isTestProject = false, bool excludeFromDocumentation = false)
         {
-            var action = () => _task.DiscoverProjectFiles(null!, null);
-
-            action.Should().Throw<ArgumentException>();
+            return $"""
+                <Project>
+                    <PropertyGroup>
+                        <IsPackable>{isPackable}</IsPackable>
+                        <IsTestProject>{isTestProject}</IsTestProject>
+                        <ExcludeFromDocumentation>{excludeFromDocumentation}</ExcludeFromDocumentation>
+                        <AssemblyName>Lib</AssemblyName>
+                        <TargetFramework>net10.0</TargetFramework>
+                    </PropertyGroup>
+                </Project>
+                """;
         }
 
-        /// <summary>
-        /// Tests that DiscoverProjectFiles throws ArgumentException for whitespace solution directory.
-        /// </summary>
-        [TestMethod]
-        public void DiscoverProjectFiles_WithWhitespaceSolutionDir_ThrowsArgumentException()
+        private string WriteEvaluatableProject(string name, bool isPackable, bool isTestProject = false, bool excludeFromDocumentation = false, string extension = ".csproj")
         {
-            var action = () => _task.DiscoverProjectFiles("   ", null);
-
-            action.Should().Throw<ArgumentException>();
+            var path = Path.Combine(_tempDirectory, $"{name}{extension}");
+            File.WriteAllText(path, MinimalProjectXml(isPackable, isTestProject, excludeFromDocumentation));
+            return path;
         }
 
-        /// <summary>
-        /// Tests that ShouldIncludeProject throws ArgumentException for null or whitespace project file path.
-        /// </summary>
-        [TestMethod]
-        public void ShouldIncludeProject_WithNullProjectPath_ThrowsArgumentException()
+        private string WriteSln(params (string Name, string Path)[] projects)
         {
-            var action = () => _task.ShouldIncludeProject(null!, null);
+            var builder = new System.Text.StringBuilder();
+            builder.AppendLine("Microsoft Visual Studio Solution File, Format Version 12.00");
+            foreach (var project in projects)
+            {
+                var relative = Path.GetRelativePath(_tempDirectory, project.Path);
+                var guid = Guid.NewGuid().ToString("B").ToUpperInvariant();
+                builder.AppendLine($"Project(\"{{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}}\") = \"{project.Name}\", \"{relative}\", \"{guid}\"");
+                builder.AppendLine("EndProject");
+            }
 
-            action.Should().Throw<ArgumentException>();
+            var solutionPath = Path.Combine(_tempDirectory, "App.sln");
+            File.WriteAllText(solutionPath, builder.ToString());
+            return solutionPath;
         }
 
-        /// <summary>
-        /// Tests that ShouldIncludeProject throws ArgumentException for whitespace project file path.
-        /// </summary>
-        [TestMethod]
-        public void ShouldIncludeProject_WithWhitespaceProjectPath_ThrowsArgumentException()
+        private string WriteSlnx(params (string Name, string Path)[] projects)
         {
-            var action = () => _task.ShouldIncludeProject("   ", null);
+            var builder = new System.Text.StringBuilder();
+            builder.AppendLine("<Solution>");
+            foreach (var project in projects)
+            {
+                var relative = Path.GetRelativePath(_tempDirectory, project.Path).Replace('\\', '/');
+                builder.AppendLine($"  <Project Path=\"{relative}\" />");
+            }
 
-            action.Should().Throw<ArgumentException>();
+            builder.AppendLine("</Solution>");
+            var solutionPath = Path.Combine(_tempDirectory, "App.slnx");
+            File.WriteAllText(solutionPath, builder.ToString());
+            return solutionPath;
         }
 
         #endregion
-
 
     }
 
