@@ -89,13 +89,18 @@
     <Import Project="$(MSBuildThisFileDirectory)NoTargets\Sdk.props" />
 
     <!--
-        NoTargets sets ReferenceOutputAssembly=false so the docs project does not compile against library outputs.
+        NoTargets sets ReferenceOutputAssembly=false and SkipGetTargetFrameworkProperties=true.
+        Keep ReferenceOutputAssembly=false so the docs project does not compile against library outputs.
+        Override SkipGetTargetFrameworkProperties so multi-targeted refs get SetTargetFramework; otherwise
+        the outer project has an empty TargetPath and assembly-list.txt becomes bin\Debug\\.dll.
         OutputItemType still captures those TargetOutputs from ResolveProjectReferences (dotnet/msbuild Common.targets).
         After NoTargets so the metadata merges rather than being overwritten.
     -->
     <ItemDefinitionGroup>
         <ProjectReference>
             <OutputItemType>DocumentedProjectOutputs</OutputItemType>
+            <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+            <SkipGetTargetFrameworkProperties>false</SkipGetTargetFrameworkProperties>
         </ProjectReference>
     </ItemDefinitionGroup>
     

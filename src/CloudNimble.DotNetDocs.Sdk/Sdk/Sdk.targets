@@ -168,16 +168,31 @@
             DependsOnTargets="DiscoverDocumentedProjects;DetectMintlifyTemplateMode;ResolveReferences">
         <Message Text="🚀 Generating documentation from existing assemblies..." Importance="high" />
 
-        <!-- Prefer dlls captured by ResolveProjectReferences via ProjectReference OutputItemType. -->
+        <!-- Command-line ResolveProjectReferences builds refs with default Build targets. A multi-targeted
+             outer Build does not return TargetPath, so OutputItemType can be empty even after the dll exists.
+             Query GetTargetPath with SetTargetFramework from PrepareProjectReferences. -->
+        <MSBuild
+            Projects="@(_MSBuildProjectReferenceExistent)"
+            Targets="GetTargetPath"
+            Properties="%(_MSBuildProjectReferenceExistent.SetConfiguration); %(_MSBuildProjectReferenceExistent.SetPlatform); %(_MSBuildProjectReferenceExistent.SetTargetFramework)"
+            Condition="'@(DocumentedProjectOutputs->Count())' == '0' AND '@(_MSBuildProjectReferenceExistent)' != ''"
+            RemoveProperties="%(_MSBuildProjectReferenceExistent.GlobalPropertiesToRemove)">
+            <Output TaskParameter="TargetOutputs" ItemName="DocumentedProjectOutputs" />
+        </MSBuild>
+
+        <!-- Prefer dlls captured by ResolveProjectReferences via ProjectReference OutputItemType or GetTargetPath. -->
         <ItemGroup Condition="'@(DocumentedProjectOutputs->Count())' > '0'">
             <AssemblyPaths Include="@(DocumentedProjectOutputs)" />
             <XmlDocPaths Include="@(DocumentedProjectOutputs->'%(RootDir)%(Directory)%(Filename).xml')" />
         </ItemGroup>
 
-        <!-- Solution-discovered projects are not ProjectReferences; guess the typical SDK output path. -->
+        <!-- Solution-discovered projects are not ProjectReferences; guess the typical SDK output path.
+             Skip items with no TFM or AssemblyName — that batch is bin\Debug\\.dll. -->
         <ItemGroup Condition="'@(DocumentedProjectOutputs->Count())' == '0' AND '@(DocumentedProjects->Count())' > '0'">
-            <AssemblyPaths Include="%(DocumentedProjects.RootDir)%(DocumentedProjects.Directory)bin\$(Configuration)\%(DocumentedProjects.TargetFramework)\%(DocumentedProjects.AssemblyName).dll" />
-            <XmlDocPaths Include="%(DocumentedProjects.RootDir)%(DocumentedProjects.Directory)bin\$(Configuration)\%(DocumentedProjects.TargetFramework)\%(DocumentedProjects.AssemblyName).xml" />
+            <AssemblyPaths Include="%(DocumentedProjects.RootDir)%(DocumentedProjects.Directory)bin\$(Configuration)\%(DocumentedProjects.TargetFramework)\%(DocumentedProjects.AssemblyName).dll"
+                           Condition="'%(DocumentedProjects.TargetFramework)' != '' AND '%(DocumentedProjects.AssemblyName)' != ''" />
+            <XmlDocPaths Include="%(DocumentedProjects.RootDir)%(DocumentedProjects.Directory)bin\$(Configuration)\%(DocumentedProjects.TargetFramework)\%(DocumentedProjects.AssemblyName).xml"
+                         Condition="'%(DocumentedProjects.TargetFramework)' != '' AND '%(DocumentedProjects.AssemblyName)' != ''" />
         </ItemGroup>
 
         <Message Text="📁 Found @(AssemblyPaths->Count()) assemblies for documentation generation" Importance="normal" />

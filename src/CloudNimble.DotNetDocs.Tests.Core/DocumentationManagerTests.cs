@@ -303,6 +303,47 @@ namespace CloudNimble.DotNetDocs.Tests.Core
             result!.Namespaces.Should().BeEmpty();
         }
 
+        [TestMethod]
+        public async Task MergeDocAssembliesAsync_OrdersAssembliesByNameBeforeMerge()
+        {
+            var manager = GetDocumentationManager();
+            var later = await GetSingleTestAssembly();
+            var earlier = await GetSingleTestAssembly();
+
+            later.AssemblyName = "Z.Later";
+            earlier.AssemblyName = "A.Earlier";
+            later.Namespaces.Clear();
+            earlier.Namespaces.Clear();
+
+            var result = await manager.MergeDocAssembliesAsync([later, earlier]);
+
+            result.Should().BeSameAs(earlier);
+        }
+
+        [TestMethod]
+        public async Task MergeDocAssembliesAsync_OrdersNamespacesByNameAfterMerge()
+        {
+            var manager = GetDocumentationManager();
+            var assembly = await GetSingleTestAssembly();
+            assembly.Namespaces.Should().HaveCountGreaterThan(1);
+
+            var reversed = assembly.Namespaces
+                .OrderByDescending(ns => ns.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            assembly.Namespaces.Clear();
+            assembly.Namespaces.AddRange(reversed);
+
+            var expected = reversed
+                .Select(ns => ns.Name)
+                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            assembly.Namespaces.Select(ns => ns.Name).Should().NotEqual(expected);
+
+            var result = await manager.MergeDocAssembliesAsync([assembly]);
+
+            result!.Namespaces.Select(ns => ns.Name).Should().Equal(expected);
+        }
+
         #endregion
 
         #region Merge Tests - MergeNamespaceAsync

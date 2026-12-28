@@ -405,7 +405,7 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         /// JSON output is not affected by FileNamingOptions, so one baseline folder is generated per member visibility:
         /// "JsonRenderer" for public members and "JsonRendererWithInternals" for public and internal members. Each is rendered
         /// in its own DI scope so no renderer state carries from one to the next. The renderer is tested in isolation without
-        /// transformers.
+        /// transformers. After documenting, the model is merged so namespace order matches <see cref="DocumentationManager.ProcessAsync"/>.
         /// </remarks>
         [BreakdanceBaseline(PerTfm = true)]
         public async Task GenerateJsonBaseline(string projectPath, string tfm)
@@ -425,11 +425,13 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
                 context.IncludedMembers = BaselineHelper.Members(includeInternals);
 
                 var renderer = scope.ServiceProvider.GetServices<IDocRenderer>().OfType<JsonRenderer>().Single();
+                var documentationManager = scope.ServiceProvider.GetRequiredService<DocumentationManager>();
 
                 var assemblyPath = typeof(SimpleClass).Assembly.Location;
                 var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
                 using var manager = new AssemblyManager(assemblyPath, xmlPath);
                 var assembly = await manager.DocumentAsync(context);
+                assembly = (await documentationManager.MergeDocAssembliesAsync([assembly]))!;
 
                 await renderer.RenderAsync(assembly);
             }

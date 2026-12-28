@@ -1,12 +1,12 @@
-﻿<Project Sdk="DotNetDocs.Sdk/2.0.1">
+﻿<Project Sdk="DotNetDocs.Sdk/2.0.2">
 	<PropertyGroup>
         <DocumentationType>Mintlify</DocumentationType>
         <GenerateMintlifyDocs>true</GenerateMintlifyDocs>
         <ShowDocumentationStats>true</ShowDocumentationStats>
     </PropertyGroup>
 
-    <ItemGroup>
-        <None Remove="D:\GitHub\DotNetDocs\src\CloudNimble.DotNetDocs.Reference.Mintlify\mint.json" />
-    </ItemGroup>
+	<ItemGroup>
+	  <ProjectReference Include="..\CloudNimble.DotNetDocs.Tests.Shared\CloudNimble.DotNetDocs.Tests.Shared.csproj" />
+	</ItemGroup>
 
 </Project>

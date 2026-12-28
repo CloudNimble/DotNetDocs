@@ -6,6 +6,7 @@ using System.Reflection;
 using CloudNimble.DotNetDocs.Sdk.Tasks;
 using CloudNimble.DotNetDocs.Tests.Shared;
 using FluentAssertions;
+using Microsoft.Build.Construction;
 using Microsoft.Build.Evaluation;
 using Microsoft.Build.Execution;
 using Microsoft.Build.Framework;
@@ -191,6 +192,55 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
         }
 
         [TestMethod]
+        public void SdkProps_ProjectReference_DoesNotSkipGetTargetFrameworkProperties()
+        {
+            var project = LoadDocsProject(string.Empty, itemXml: """
+                <ItemGroup>
+                    <ProjectReference Include="..\Lib\Lib.csproj" />
+                </ItemGroup>
+                """);
+
+            var reference = project.GetItems("ProjectReference").Should().ContainSingle().Subject;
+            reference.GetMetadataValue("SkipGetTargetFrameworkProperties")
+                .Should().Be("false", "multi-targeted ProjectReferences need SetTargetFramework so GetTargetPath returns a dll instead of an empty outer TargetPath");
+            reference.GetMetadataValue("ReferenceOutputAssembly")
+                .Should().Be("false", "the docs project must not compile against library outputs");
+        }
+
+        [TestMethod]
+        public void GenerateDocumentation_QueriesGetTargetPathWhenDocumentedProjectOutputsAreEmpty()
+        {
+            var project = LoadDocsProject(string.Empty);
+            var getTargetPath = project.Targets["GenerateDocumentation"].Tasks
+                .Where(task => task.Name == "MSBuild")
+                .SingleOrDefault(task => task.Parameters.TryGetValue("Targets", out var targets) && targets == "GetTargetPath");
+
+            getTargetPath.Should().NotBeNull("command-line Build of a multi-targeted ref does not return TargetPath, so GenerateDocumentation must query GetTargetPath");
+            getTargetPath!.Parameters["Projects"].Should().Contain("_MSBuildProjectReferenceExistent");
+            getTargetPath.Parameters["Properties"].Should().Contain("SetTargetFramework");
+            getTargetPath.Condition.Should().Contain("DocumentedProjectOutputs");
+            getTargetPath.Outputs.OfType<ProjectTaskOutputItemInstance>()
+                .Should().Contain(output => output.ItemType == "DocumentedProjectOutputs");
+        }
+
+        [TestMethod]
+        public void GenerateDocumentation_FallbackAssemblyPaths_RequireTargetFrameworkAndAssemblyName()
+        {
+            var project = LoadDocsProject(string.Empty);
+            var fallback = project.Targets["GenerateDocumentation"].Children
+                .OfType<ProjectItemGroupTaskInstance>()
+                .SelectMany(group => group.Items)
+                .Where(item => item.ItemType == "AssemblyPaths" && item.Include.Contains("DocumentedProjects"))
+                .ToList();
+
+            fallback.Should().NotBeEmpty("solution-discovered projects still guess bin/$(Configuration)/$(TFM)/$(AssemblyName).dll");
+            fallback.Should().OnlyContain(item =>
+                    item.Condition.Contains("TargetFramework", StringComparison.OrdinalIgnoreCase)
+                    && item.Condition.Contains("AssemblyName", StringComparison.OrdinalIgnoreCase),
+                "ProjectReference items have no TFM or AssemblyName; guessing without them writes bin\\Debug\\.dll and drops api-reference");
+        }
+
+        [TestMethod]
         public void GenerateDocumentation_RecordsGeneratedFilesAsFileWrites()
         {
             var project = LoadDocsProject(string.Empty);
@@ -329,6 +379,28 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
             {
                 Environment.SetEnvironmentVariable("CI", previous);
             }
+        }
+
+        [TestMethod]
+        public void PushToLocalFeed_UnzipsPackageIntoNuGetGlobalPackagesCache()
+        {
+            var csproj = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, projectPath, "..", "CloudNimble.DotNetDocs.Sdk", "CloudNimble.DotNetDocs.Sdk.csproj"));
+            File.Exists(csproj).Should().BeTrue($"the SDK project should be at '{csproj}'");
+
+            var target = ProjectRootElement.Open(csproj).Targets.Single(t => t.Name == "PushToLocalFeed");
+            target.AfterTargets.Should().Be("Pack");
+
+            var cacheDir = target.PropertyGroups
+                .SelectMany(group => group.Properties)
+                .Should().ContainSingle(property => property.Name == "_DotNetDocsSdkCacheDir").Subject.Value;
+            cacheDir.Should().Contain("NuGetPackageRoot");
+            cacheDir.Should().Contain("PackageVersion");
+            cacheDir.Should().Contain("ToLowerInvariant",
+                "NuGet extracts to a lowercase package id folder; a cased path would miss the cache MSBuild already resolved");
+
+            var unzip = target.Tasks.Should().ContainSingle(t => t.Name == "Unzip").Subject;
+            unzip.GetParameter("SourceFiles").Should().Contain("PackageOutputPath");
+            unzip.GetParameter("DestinationFolder").Should().Contain("_DotNetDocsSdkCacheDir");
         }
 
         #endregion

@@ -548,12 +548,13 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
             try
             {
-                // Process the assembly through DocumentationManager to apply transformations
                 var assemblyPath = typeof(SampleClass).Assembly.Location;
                 var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
 
                 var manager = new AssemblyManager(assemblyPath, xmlPath);
                 var assembly = await manager.DocumentAsync(context);
+                var documentationManager = GetService<DocumentationManager>();
+                assembly = (await documentationManager.MergeDocAssembliesAsync([assembly]))!;
 
                 await renderer.RenderAsync(assembly); 
 
@@ -1116,8 +1117,8 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
         /// 1. Clears the permutation's baseline folder, such as "FolderMode" or "FolderModeWithInternals"
         /// 2. Creates a DI scope so no renderer state carries over from another permutation
         /// 3. Sets every ProjectContext property the permutation depends on
-        /// 4. Uses AssemblyManager directly (not DocumentationManager) to generate documentation
-        ///    without transformers, as these are unit test baselines for the renderer alone
+        /// 4. Uses AssemblyManager directly (not ProcessAsync) so transformers are skipped, then merges
+        ///    so namespace order matches <see cref="DocumentationManager.ProcessAsync"/>
         /// </remarks>
         private async Task GenerateBaselinesAsync(string projectPath, string tfm, NamespaceMode namespaceMode, bool includeInternals)
         {
@@ -1139,11 +1140,13 @@ namespace CloudNimble.DotNetDocs.Tests.Core.Renderers
 
             // Get renderer from DI to ensure all dependencies are properly injected
             var renderer = scope.ServiceProvider.GetServices<IDocRenderer>().OfType<MarkdownRenderer>().Single();
+            var documentationManager = scope.ServiceProvider.GetRequiredService<DocumentationManager>();
 
             var assemblyPath = typeof(SimpleClass).Assembly.Location;
             var xmlPath = Path.ChangeExtension(assemblyPath, ".xml");
             using var manager = new AssemblyManager(assemblyPath, xmlPath);
             var assembly = await manager.DocumentAsync(context);
+            assembly = (await documentationManager.MergeDocAssembliesAsync([assembly]))!;
 
             await renderer.RenderAsync(assembly);
         }

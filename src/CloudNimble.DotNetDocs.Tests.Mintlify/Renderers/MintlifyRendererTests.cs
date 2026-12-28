@@ -742,6 +742,39 @@ namespace CloudNimble.DotNetDocs.Tests.Mintlify.Renderers
             assembly.Namespaces.Should().NotContain(ns => ns.Symbol.IsGlobalNamespace);
         }
 
+        [TestMethod]
+        public async Task RenderAssemblyAsync_Should_List_Namespaces_InAlphabeticalOrder()
+        {
+            var assembly = GetTestsDotSharedAssembly();
+            assembly.Namespaces.Should().HaveCountGreaterThan(1);
+
+            var reversed = assembly.Namespaces
+                .OrderByDescending(n => n.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            assembly.Namespaces.Clear();
+            assembly.Namespaces.AddRange(reversed);
+
+            var expected = reversed
+                .Select(n => n.Name)
+                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            assembly.Namespaces.Select(n => n.Name).Should().NotEqual(expected);
+
+            await GetMintlifyRenderer().RenderAssemblyAsync(assembly, _testOutputPath);
+
+            var content = await File.ReadAllTextAsync(Path.Combine(_testOutputPath, "index.mdx"), CurrentTestContext.CancellationToken);
+            var headingIndex = content.IndexOf("## Namespaces", StringComparison.Ordinal);
+            headingIndex.Should().BeGreaterThanOrEqualTo(0);
+
+            var listed = content[(headingIndex + "## Namespaces".Length)..]
+                .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(line => line.StartsWith("- [", StringComparison.Ordinal))
+                .Select(line => line[3..line.IndexOf(']')])
+                .ToList();
+
+            listed.Should().Equal(expected);
+        }
+
         #endregion
 
         #region RenderNamespaceAsync Tests

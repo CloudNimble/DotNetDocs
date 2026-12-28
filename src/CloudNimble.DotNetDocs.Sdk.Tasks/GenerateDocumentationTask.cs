@@ -359,10 +359,7 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
                 {
                     var assemblyPath = assembly.ItemSpec;
 
-                    // Skip malformed paths from empty ItemGroup batching (e.g., "bin\Debug\\.dll")
-                    if (string.IsNullOrWhiteSpace(assemblyPath) ||
-                        assemblyPath.EndsWith("\\.dll", StringComparison.OrdinalIgnoreCase) ||
-                        assemblyPath.EndsWith("/.dll", StringComparison.OrdinalIgnoreCase))
+                    if (!IsUsableAssemblyPath(assemblyPath))
                     {
                         Log.LogMessage(MessageImportance.Low, $"Skipping malformed assembly path: {assemblyPath}");
                         continue;
@@ -483,6 +480,28 @@ namespace CloudNimble.DotNetDocs.Sdk.Tasks
 
 #if NET8_0_OR_GREATER
         #region Internal Methods
+
+        /// <summary>
+        /// Returns whether <paramref name="assemblyPath"/> is a real assembly path, not an empty MSBuild batch.
+        /// </summary>
+        /// <param name="assemblyPath">A candidate path from <c>@(AssemblyPaths)</c>.</param>
+        /// <returns><see langword="true"/> when the path can be opened as an assembly.</returns>
+        /// <remarks>
+        /// Sdk.targets used to guess <c>bin\$(Configuration)\%(TargetFramework)\%(AssemblyName).dll</c> from
+        /// ProjectReference items that have no TFM or AssemblyName metadata. That concatenates to
+        /// <c>bin\Debug\\.dll</c>. Those paths must not be treated as assemblies or GenerateDocumentation
+        /// rewrites docs.json from the MintlifyTemplate with no api-reference pages.
+        /// </remarks>
+        internal static bool IsUsableAssemblyPath(string? assemblyPath)
+        {
+            if (string.IsNullOrWhiteSpace(assemblyPath))
+            {
+                return false;
+            }
+
+            return !assemblyPath.EndsWith("\\.dll", StringComparison.OrdinalIgnoreCase)
+                && !assemblyPath.EndsWith("/.dll", StringComparison.OrdinalIgnoreCase);
+        }
 
         /// <summary>
         /// Parses the Mintlify template from XML string.

@@ -83,6 +83,9 @@
             <LocalFeedPath Condition="'$(LOCAL_NUGET_FEED)' != ''">$([System.IO.Path]::GetFullPath('$(LOCAL_NUGET_FEED)'))</LocalFeedPath>
             <LocalFeedPath Condition="'$(LOCAL_NUGET_FEED)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\local-nuget-feed'))</LocalFeedPath>
             <PackageOutputPath>$(MSBuildProjectDirectory)\bin\$(Configuration)\$(PackageId).$(PackageVersion).nupkg</PackageOutputPath>
+            <NuGetPackageRoot Condition="'$(NuGetPackageRoot)' == ''">$(UserProfile)\.nuget\packages\</NuGetPackageRoot>
+            <_DotNetDocsSdkCacheDir>$(NuGetPackageRoot)$(PackageId.ToLowerInvariant())\$(PackageVersion)</_DotNetDocsSdkCacheDir>
+            <_DotNetDocsSdkCacheBackup>$(_DotNetDocsSdkCacheDir).old-$([System.DateTime]::UtcNow.Ticks)</_DotNetDocsSdkCacheBackup>
         </PropertyGroup>
         
         <!-- Create local feed directory if it doesn't exist -->
@@ -97,6 +100,22 @@
         
         <Message Text="📦 Pushed $(PackageId).$(PackageVersion) to local feed at $(LocalFeedPath)" Importance="high" Condition="'$(ErrorCode)' == '0'" />
         <Message Text="⚠️ Package already exists in local feed or push failed (this is OK for local development)" Importance="normal" Condition="'$(ErrorCode)' != '0'" />
+
+        <!-- Same version, new bits: NuGet will not re-extract. Rename the existing folder so locked task
+             assemblies (Visual Studio, a sibling docsproj in this build) do not block the unpack. -->
+        <ItemGroup>
+            <_DotNetDocsStaleSdkCache Include="$(_DotNetDocsSdkCacheDir).old-*" />
+        </ItemGroup>
+        <RemoveDir Directories="@(_DotNetDocsStaleSdkCache)" ContinueOnError="true" />
+        <Exec Command="move /Y &quot;$(_DotNetDocsSdkCacheDir)&quot; &quot;$(_DotNetDocsSdkCacheBackup)&quot;"
+              Condition="'$(OS)' == 'Windows_NT' AND Exists('$(_DotNetDocsSdkCacheDir)') AND Exists('$(PackageOutputPath)')" />
+        <Exec Command="mv -f &quot;$(_DotNetDocsSdkCacheDir)&quot; &quot;$(_DotNetDocsSdkCacheBackup)&quot;"
+              Condition="'$(OS)' != 'Windows_NT' AND Exists('$(_DotNetDocsSdkCacheDir)') AND Exists('$(PackageOutputPath)')" />
+        <MakeDir Directories="$(_DotNetDocsSdkCacheDir)" Condition="Exists('$(PackageOutputPath)')" />
+        <Unzip SourceFiles="$(PackageOutputPath)" DestinationFolder="$(_DotNetDocsSdkCacheDir)" OverwriteReadOnlyFiles="true" Condition="Exists('$(PackageOutputPath)')" />
+        <Copy SourceFiles="$(PackageOutputPath)" DestinationFolder="$(_DotNetDocsSdkCacheDir)" Condition="Exists('$(PackageOutputPath)')" />
+        <RemoveDir Directories="$(_DotNetDocsSdkCacheBackup)" ContinueOnError="true" />
+        <Message Text="📦 Overwrote NuGet cache at $(_DotNetDocsSdkCacheDir)" Importance="high" Condition="Exists('$(PackageOutputPath)')" />
     </Target>
 
     <!-- Bundle NoTargets SDK files into our package so consumers don't need SDK resolution -->

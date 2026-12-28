@@ -31,7 +31,7 @@ namespace CloudNimble.DotNetDocs.Core
         /// </summary>
         /// <value>List of documented namespaces within this assembly.</value>
         [NotNull]
-        public List<DocNamespace> Namespaces { get; } = [];
+        public List<DocNamespace> Namespaces { get; internal set; } = [];
 
         /// <summary>
         /// Gets the Roslyn symbol for the assembly.

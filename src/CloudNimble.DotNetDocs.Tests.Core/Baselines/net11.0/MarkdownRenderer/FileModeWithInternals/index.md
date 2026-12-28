@@ -8,5 +8,5 @@
 - [CloudNimble.DotNetDocs.Tests.Shared.EdgeCases](CloudNimble-DotNetDocs-Tests-Shared-EdgeCases.md)
 - [CloudNimble.DotNetDocs.Tests.Shared.Enums](CloudNimble-DotNetDocs-Tests-Shared-Enums.md)
 - [CloudNimble.DotNetDocs.Tests.Shared.Parameters](CloudNimble-DotNetDocs-Tests-Shared-Parameters.md)
-- [System.Collections.Generic](System-Collections-Generic.md)
 - [System](System.md)
+- [System.Collections.Generic](System-Collections-Generic.md)
