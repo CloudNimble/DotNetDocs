@@ -284,6 +284,11 @@ namespace CloudNimble.DotNetDocs.Core
         /// </summary>
         /// <param name="assemblies">The collection of DocAssembly models to merge.</param>
         /// <returns>A task representing the asynchronous merge operation, or null if no assemblies are provided.</returns>
+        /// <remarks>
+        /// Assemblies are merged in <see cref="StringComparer.OrdinalIgnoreCase"/> order by
+        /// <see cref="DocAssembly.AssemblyName"/> so first-wins conflicts do not depend on discovery order.
+        /// Namespaces on the result are sorted the same way after the merge.
+        /// </remarks>
         internal async Task<DocAssembly?> MergeDocAssembliesAsync(List<DocAssembly> assemblies)
         {
             ArgumentNullException.ThrowIfNull(assemblies);
@@ -294,23 +299,24 @@ namespace CloudNimble.DotNetDocs.Core
                 return null;
             }
 
-            if (assemblies.Count == 1)
-            {
-                return assemblies[0];
-            }
+            var orderedAssemblies = assemblies
+                .OrderBy(assembly => assembly.AssemblyName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
-            // Use the first assembly as the base
-            var mergedAssembly = assemblies[0];
+            var mergedAssembly = orderedAssemblies[0];
 
-            // Merge namespaces from additional assemblies
-            for (int i = 1; i < assemblies.Count; i++)
+            for (var i = 1; i < orderedAssemblies.Count; i++)
             {
-                var assembly = assemblies[i];
-                foreach (var ns in assembly.Namespaces)
+                foreach (var ns in orderedAssemblies[i].Namespaces)
                 {
                     await MergeNamespaceAsync(mergedAssembly, ns);
                 }
             }
+
+            mergedAssembly.Namespaces =
+            [
+                .. mergedAssembly.Namespaces.OrderBy(ns => ns.Name, StringComparer.OrdinalIgnoreCase)
+            ];
 
             return mergedAssembly;
         }

@@ -786,7 +786,7 @@ namespace CloudNimble.DotNetDocs.Mintlify
 
             sb.AppendLine("## Namespaces");
             sb.AppendLine();
-            foreach (var ns in assembly.Namespaces)
+            foreach (var ns in assembly.Namespaces.OrderBy(n => n.Name, StringComparer.OrdinalIgnoreCase))
             {
                 // Mintlify resolves a folder link to its index.mdx, so Folder mode links to the folder itself.
                 sb.AppendLine($"- [{ns.Name}]({GetNamespaceLink(ns, "mdx", omitIndexFile: true)})");

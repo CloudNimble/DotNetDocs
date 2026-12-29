@@ -32,7 +32,7 @@
         <PackageId>$(MSBuildProjectName.Replace('CloudNimble.', ''))</PackageId>
         <Product>DotNetDocs</Product>
         <AssemblyVersion>2.0.0.0</AssemblyVersion>
-        <DotNetDocsPackageVersion Condition="'$(DotNetDocsPackageVersion)' == ''">2.0.2-preview.1</DotNetDocsPackageVersion>
+        <DotNetDocsPackageVersion Condition="'$(DotNetDocsPackageVersion)' == ''">2.0.3-preview.1</DotNetDocsPackageVersion>
         <MintlifyPackageVersion Condition="'$(MintlifyPackageVersion)' == ''">2.0.2-preview.1</MintlifyPackageVersion>
         <Authors>CloudNimble</Authors>
         <Company>CloudNimble, Inc.</Company>

@@ -49,6 +49,32 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
 
         #endregion
 
+        #region Assembly Path Tests
+
+        [TestMethod]
+        [DataRow("")]
+        [DataRow("   ")]
+        [DataRow(@"bin\Debug\\.dll")]
+        [DataRow(@"D:\src\Lib\bin\Debug\\.dll")]
+        [DataRow("bin/Debug/.dll")]
+        [DataRow("/src/Lib/bin/Debug/.dll")]
+        public void IsUsableAssemblyPath_RejectsEmptyTargetFrameworkGuess(string path)
+        {
+            GenerateDocumentationTask.IsUsableAssemblyPath(path).Should().BeFalse(
+                "guessed paths with an empty TFM and AssemblyName must not go through as assemblies");
+        }
+
+        [TestMethod]
+        [DataRow(@"D:\src\Lib\bin\Debug\net11.0\Lib.dll")]
+        [DataRow("/src/Lib/bin/Debug/net11.0/Lib.dll")]
+        [DataRow(@"bin\Debug\net10.0\CloudNimble.DotNetDocs.Core.dll")]
+        public void IsUsableAssemblyPath_AcceptsRealAssemblyPath(string path)
+        {
+            GenerateDocumentationTask.IsUsableAssemblyPath(path).Should().BeTrue();
+        }
+
+        #endregion
+
         #region MintlifyTemplate XML Parsing Tests
 
         /// <summary>

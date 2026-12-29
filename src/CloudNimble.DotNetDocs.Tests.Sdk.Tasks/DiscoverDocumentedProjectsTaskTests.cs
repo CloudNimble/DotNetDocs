@@ -217,6 +217,19 @@ namespace CloudNimble.DotNetDocs.Tests.Sdk.Tasks
         }
 
         [TestMethod]
+        public void Execute_StampsAssemblyNameAndTargetFrameworkOnDocumentedProjects()
+        {
+            var lib = WriteEvaluatableProject("Lib", isPackable: true);
+            _task.SolutionPath = WriteSln(("Lib", lib));
+
+            _task.Execute().Should().BeTrue();
+
+            var item = _task.DocumentedProjects.Should().ContainSingle().Subject;
+            item.GetMetadata("AssemblyName").Should().Be("Lib");
+            item.GetMetadata("TargetFramework").Should().Be("net10.0");
+        }
+
+        [TestMethod]
         public void Execute_SkipsNonPackableAndTestAndExcludedProjects()
         {
             var lib = WriteEvaluatableProject("Lib", isPackable: true);
